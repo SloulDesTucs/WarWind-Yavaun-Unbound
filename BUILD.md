@@ -1,6 +1,6 @@
 # Building War Wind: Yavaun Unbound
 
-See [Readme.txt](Readme.txt) for gameplay, installation and launcher instructions. The release ZIP is for Windows and requires a separately installed copy of War Wind. Extract it before running the launcher.
+See [README.txt](README.txt) for gameplay, installation and launcher instructions. The release ZIP is for Windows and requires a separately installed copy of War Wind. Extract it before running the launcher.
 
 ## Compile from source
 
