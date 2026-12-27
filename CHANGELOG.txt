@@ -1,3 +1,8 @@
+PATCH NOTES v0.9
+-----------------------
+- The mod is now open source under the MIT License. 
+The source code is available on GitHub: https://github.com/SloulDesTucs/StarCraft-CmdPause
+
 PATCH NOTES - Version 0.8d
 -----------------------
 - Updated the launcher to fit smaller screens. The window can now be resized and shows scrollbars when needed, so the Save & Play button stays accessible.
