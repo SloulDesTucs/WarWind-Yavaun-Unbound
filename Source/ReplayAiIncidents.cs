@@ -1,0 +1,64 @@
+﻿using System;
+using System.Linq;
+using System.Collections.Generic;
+namespace WarWindReplayLab {
+ public sealed class ReplayAiIncident {
+  public uint Frame,EndFrame,ActorGeneration,TargetGeneration;
+  public int Player,Actor,Target,OrderCount;
+  public long HpDamage;
+  public string Kind="",Status="",Summary="",Evidence="",Limit="";
+ }
+ public sealed class ReplayAiSpellOrder {
+  public uint Frame,ActorGeneration,EventOrdinal;
+  public int Player,Actor,Target,Action,Spell=-1;
+  public bool Internal,IsAi,ControlKnown,HiredKnown,IsHired;
+  public string Kind="",Name="",Evidence="",Limit="";
+ }
+ public static class ReplayAiIncidents {
+  sealed class Entity {public int Owner,Category,Type,Hp,Hired=-1;public uint Generation;}
+  sealed class Hire {public uint Generation;public int State;}
+  sealed class Clan {public uint Frame,Mask,Flags;}
+  sealed class Attack {public uint Frame,ActorGeneration,TargetGeneration;public int Actor,Target;public ReplayAiIncident Incident;}
+  static readonly string[] SpellNames={"Clairvoyance","Mind Blast","Fear","Mind Shield","Command Voice","Fiery Bolt","Crumble","Blood Boil","Phantasm","Land Vision","Ground Friend","Tree Growth","Regenerative Touch","Meteor Storm","Nature's Voice","Seer","Healing","Insight","Personal Vision Quest","Summoning"};
+  static bool Ai(Clan c,int p,int local,uint frame){return c!=null&&c.Frame==frame&&p!=local&&(c.Flags&8)!=0&&(c.Flags&0x14)==0;}
+  static bool Identity(Entity e,uint id){return e!=null&&e.Owner==(int)((id>>16)&255)&&e.Category==(int)((id>>8)&255)&&e.Type==(int)(id&255);}
+  static string Relation(int owner,int target,Clan[] clans,uint frame){if(owner<1||owner>8||target<1||target>8)return null;if(owner==target)return "own clan";var a=clans[owner];var b=clans[target];return a!=null&&b!=null&&a.Frame==frame&&b.Frame==frame&&(a.Mask&(1u<<(target-1)))!=0&&(b.Mask&(1u<<(owner-1)))!=0?"mutual ally":null;}
+  static string Key(int player,int actor,uint generation,int target,uint targetGeneration,string relation,string kind){return player+":"+actor+":"+generation+":"+target+":"+targetGeneration+":"+relation+":"+kind;}
+  static ReplayAiIncident Group(Dictionary<string,ReplayAiIncident> groups,string key,uint frame,int player,int actor,uint generation,int target,uint targetGeneration,string kind){ReplayAiIncident r;if(!groups.TryGetValue(key,out r)){r=new ReplayAiIncident{Frame=frame,EndFrame=frame,Player=player,Actor=actor,ActorGeneration=generation,Target=target,TargetGeneration=targetGeneration,Kind=kind};groups[key]=r;}r.EndFrame=Math.Max(r.EndFrame,frame);return r;}
+  static string Label(int spell){return spell>=0&&spell<SpellNames.Length?SpellNames[spell]+" ["+spell+"]":"Research selection (native context)";}
+  public static void Apply(ReplayFile f,ReplayAiAnalysis analysis){
+   if(f==null||analysis==null)throw new ArgumentNullException();
+   var entities=new Dictionary<int,Entity>();var hires=new Dictionary<int,Hire>();var clans=new Clan[9];var pending=new Dictionary<int,Attack>();var groups=new Dictionary<string,ReplayAiIncident>();var dedup=new HashSet<string>();var casterSeen=new bool[9];var casterFirst=new uint[9];var casts=new int[9];uint dedupFrame=uint.MaxValue;HashSet<int> full=null;uint fullFrame=0;int fullRecords=0;bool fullValid=false;int clockGaps=0;
+   bool unattributedCast=false;
+   Action<int,uint> observeCasters=(p,frame)=>{if(p<1||p>8||!Ai(clans[p],p,(int)f.Player,frame))return;if(entities.Values.Any(e=>e.Owner==p&&e.Category==2&&e.Hp>0&&e.Hired==1&&e.Type>=12&&e.Type<=51&&((e.Type-12)%10==8||(e.Type-12)%10==9))){if(!casterSeen[p])casterFirst[p]=frame;casterSeen[p]=true;}};
+   for(int i=0;i<f.Events.Length/32;i++){
+    uint k=f.U(i,0),frame=f.U(i,1),a=f.U(i,2),d=f.U(i,3),v=f.U(i,4),tile=f.U(i,5),c=f.U(i,6),x=f.U(i,7);int actor=(int)a;
+    if(k==10&&a>=1&&a<=8){clans[a]=new Clan{Frame=frame,Mask=d,Flags=v};observeCasters((int)a,frame);}
+    if(k==23&&a>0&&a<2048){var h=new Hire{Generation=x,State=d==2?1:d==1?0:-1};hires[actor]=h;Entity e;if(entities.TryGetValue(actor,out e)&&e.Generation==x)e.Hired=h.State;}
+    if(k==7&&a>0&&a<2048){if(full!=null){full.Add(actor);fullRecords++;if(frame!=fullFrame)fullValid=false;}Entity old;entities.TryGetValue(actor,out old);if((d&1)==0){entities.Remove(actor);pending.Remove(actor);continue;}var e=new Entity{Owner=(int)(d>>24),Category=(int)((d>>16)&255),Type=(int)((d>>8)&255),Hp=(int)(c&65535),Generation=x,Hired=old!=null&&old.Generation==x?old.Hired:-1};Hire h;if(hires.TryGetValue(actor,out h)&&h.Generation==x)e.Hired=h.State;entities[actor]=e;Attack attack;if(pending.TryGetValue(actor,out attack)&&attack.ActorGeneration!=x)pending.Remove(actor);observeCasters(e.Owner,frame);}
+    if(k==12){if(a==1){full=new HashSet<int>();fullFrame=frame;fullRecords=0;fullValid=true;}else if(a==2){if(full!=null&&fullValid&&frame==fullFrame&&(uint)full.Count==d&&(uint)fullRecords==d)foreach(int id in entities.Keys.Where(id=>!full.Contains(id)).ToArray()){entities.Remove(id);pending.Remove(id);}full=null;}}
+    if(k==17&&tile>=f.InitialFrame&&d>=c&&frame>tile&&frame-tile>d-c+64)clockGaps++;
+    // Context 0 can be followed by context 1 for the same request; count the
+    // latter dispatch boundary only. Coalesce exact same-frame duplicates.
+    if((k==1||k==2)&&c==1&&a>0&&a<2048){
+     if(frame!=dedupFrame){dedup.Clear();dedupFrame=frame;}Entity e;entities.TryGetValue(actor,out e);uint generation=e==null?0:e.Generation;bool helper=(x&1)!=0;string canonical=actor+":"+generation+":"+d+":"+v+":"+tile+":"+helper;if(!dedup.Add(canonical))continue;
+     pending.Remove(actor);int owner=e==null?0:e.Owner;bool known=owner>=1&&owner<=8&&clans[owner]!=null&&clans[owner].Frame==frame;bool ai=known&&Ai(clans[owner],owner,(int)f.Player,frame);
+     if((d>=50&&d<=69)||d==125||d==99){int spell=d==125?(v<20?(int)v:-1):d>=50&&d<=69?(int)d-50:-1;var order=new ReplayAiSpellOrder{EventOrdinal=(uint)i,Frame=frame,ActorGeneration=generation,Player=owner,Actor=actor,Target=(int)v,Action=(int)d,Spell=spell,Internal=helper,IsAi=ai,ControlKnown=known,HiredKnown=e!=null&&e.Hired>=0,IsHired=e!=null&&e.Hired==1,Kind=d==125?"Spell learning order":d==99?"Research order":"Spell cast order",Name=d==99?"Native contextual research":Label(spell),Evidence="Canonical unit-action dispatch boundary (context 1); "+(helper?"mod-issued":"native/local issued")+". "+(known?(ai?"Computer clan.":"Not classified as computer clan."):"Control type unavailable at this order.")+" "+(e==null||e.Hired<0?"Hired status unavailable.":e.Hired==1?"Hired unit.":"Unhired visitor."),Limit="An order is not proof of native acceptance, payment, learning/research completion, a completed cast, mana expenditure, a hit or damage. Exact same-frame duplicate boundaries are coalesced. Labels identify native spell indices; historical effects follow the original recorded build."};analysis.SpellOrders.Add(order);if(d>=50&&d<=69){if(owner>=1&&owner<=8)casts[owner]++;else unattributedCast=true;}}
+     if(d!=1||!helper||!ai||e==null||e.Hired!=1||v==0||v>=2048)continue;
+     Entity target;if(!entities.TryGetValue((int)v,out target)||target.Hp<=0)continue;string relation=Relation(owner,target.Owner,clans,frame);if(relation==null)continue;
+     string key=Key(owner,actor,generation,(int)v,target.Generation,relation,"order");var incident=Group(groups,key,frame,owner,actor,generation,(int)v,target.Generation,"Friendly attack-capable order");incident.OrderCount++;incident.Status="Order observed; harm unconfirmed";incident.Summary="Mod-issued attack-capable order targets "+relation+" object";incident.Evidence=incident.OrderCount+" canonical action-1 order observations target object #"+v+" ("+relation+") with known hired AI actor and observed identities.";incident.Limit="Action 1 with a nonzero friendly target is attack-capable. Issuance alone does not prove acceptance, a completed attack or damage; it does not establish strategic intention.";pending[actor]=new Attack{Frame=frame,Actor=actor,ActorGeneration=generation,Target=(int)v,TargetGeneration=target.Generation,Incident=incident};
+    }
+    if(k==8&&(x&0x80000000u)==0){int before=(int)(v&65535),after=(int)(v>>16),owner=(int)((c>>16)&255),targetOwner=(int)((x>>16)&255);if(before<=after||owner<1||owner>8||!Ai(clans[owner],owner,(int)f.Player,frame))continue;string relation=Relation(owner,targetOwner,clans,frame);if(relation==null)continue;Entity e,target;entities.TryGetValue(actor,out e);entities.TryGetValue((int)d,out target);uint generation=Identity(e,c)?e.Generation:0,targetGeneration=Identity(target,x)?target.Generation:0;Attack attack;ReplayAiIncident incident;
+     if(generation>0&&targetGeneration>0&&pending.TryGetValue(actor,out attack)&&attack.ActorGeneration==generation&&attack.Target==(int)d&&attack.TargetGeneration==targetGeneration&&frame>=attack.Frame&&frame-attack.Frame<=1920){incident=attack.Incident;incident.EndFrame=Math.Max(incident.EndFrame,frame);incident.HpDamage+=before-after;incident.Status="Order followed by measured HP loss";incident.Evidence=incident.OrderCount+" canonical mod-issued action-1 orders to this friendly target, followed by "+incident.HpDamage+" measured HP loss with matching actor/target identity generations. Target is "+relation+".";incident.Limit="This correlates the most recent uninterrupted matching order with HP reduction within 120 game-clock seconds. A later different order or identity change breaks the correlation. It does not identify every native damage routine or prove the original strategic intention.";}
+     else{string key=Key(owner,actor,generation,(int)d,targetGeneration,relation,"damage");incident=Group(groups,key,frame,owner,actor,generation,(int)d,targetGeneration,"Friendly HP loss");incident.HpDamage+=before-after;incident.Status="HP loss observed; cause unconfirmed";incident.Summary="Measured damage attributed to AI against "+relation;incident.Evidence=incident.HpDamage+" measured HP loss attributed by the recorded damage boundary to actor #"+a+" and friendly victim #"+d+" ("+relation+").";incident.Limit="No matching uninterrupted mod-issued friendly attack order was established. Area/object effects or other native paths may be involved; this is not proof of deliberate friendly fire, a particular spell or a bad strategic choice.";}
+    }
+   }
+   foreach(var incident in groups.Values){if(incident.OrderCount>0&&incident.HpDamage>0){incident.Status="Order followed by measured HP loss";incident.Evidence=incident.OrderCount+" canonical mod-issued action-1 orders to friendly object #"+incident.Target+", followed by "+incident.HpDamage+" measured HP loss with matching actor/target identity generations.";incident.Limit="The matching uninterrupted attack-capable order preceded measured HP loss within 120 game-clock seconds. This does not establish strategic intention or identify every native damage routine.";}incident.Limit+=" Identities are matched to the last recorded entity observations; unobserved reuse between samples cannot be excluded.";if(clockGaps>0)incident.Limit+=" Clock discontinuities occur in this recording; the interval is a recorded game-clock span, not guaranteed active-play duration.";analysis.Incidents.Add(incident);}
+   // Put the cases with an order and an HP outcome first. Bounds keep a noisy
+   // battle from hiding all other review categories; detailed tables remain.
+   foreach(var q in groups.Values.OrderByDescending(z=>z.OrderCount>0&&z.HpDamage>0).ThenByDescending(z=>z.HpDamage).ThenBy(z=>z.Frame).Take(24))analysis.Findings.Add(new ReplayAiFinding{Frame=q.Frame,EndFrame=q.EndFrame,Player=q.Player,Actor=q.ActorGeneration>0?q.Actor:0,ActorGeneration=q.ActorGeneration,Target=q.TargetGeneration>0?q.Target:0,TargetGeneration=q.TargetGeneration,Category="Friendly targeting",Title=q.OrderCount>0&&q.HpDamage>0?"Friendly-target order followed by measured damage":q.OrderCount>0?"Attack-capable order targets a friendly object":"Friendly HP loss with unconfirmed cause",Evidence=q.Evidence,Limit=q.Limit,Severity=q.HpDamage>0?"Observed":"Candidate"});
+   for(int p=1;p<=8;p++)if(casterSeen[p]&&casts[p]==0&&!unattributedCast)analysis.Findings.Add(new ReplayAiFinding{Frame=casterFirst[p],EndFrame=f.StopFrame,Player=p,Category="Spells",Title="Sampled hired casters without an observed spell-cast order",Evidence="At least one hired regular AI caster was observed, but no canonical action-50..69 cast order was recorded for this clan.",Limit="This does not prove the clan had learned spells, available mana, a valid target or an opportunity to cast. Native effects may bypass this observed order channel. Learning/research requests are separate from successful completion.",Severity="Candidate"});
+   analysis.Incidents=analysis.Incidents.OrderBy(q=>q.Frame).ThenBy(q=>q.Player).ToList();analysis.SpellOrders=analysis.SpellOrders.OrderBy(q=>q.Frame).ThenBy(q=>q.Player).ToList();
+  }
+ }
+}

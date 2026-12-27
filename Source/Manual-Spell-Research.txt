@@ -1,0 +1,66 @@
+﻿Spell reference research — 27 October 2026
+==========================================
+The bundled manual now covers all 20 records in the native spell table.
+Metadata source: WW.EXE 0x4B63E8, 18 bytes per entry, layout
+  uint16 learn action; uint16 cast command; byte tier; byte direct flag;
+  byte mana; byte cast range; uint16 duration; uint32 effect; uint32 validator.
+Learning prices: 0x4B62FC + tier*10 + race*2. Basic and advanced prices are
+per-caster learning fees, not the arcanery's research fee.
+
+Read-only research used Ghidra and the native disassembly. Numeric effect
+notes were checked against instructions because the game's Watcom register
+calling convention can confuse automatic decompiler parameter inference.
+Core routines: 0x4516E4 (learning prices), 0x454F1C (Chebyshev range),
+0x4555F4 (mana availability), 0x451A88–0x454BCC (spell effects),
+0x455D48 (meteor impact), 0x451918 (Command Voice restrictions),
+0x451970 (status removal), 0x4391E8 (timed-state update),
+0x42B0D4 / 0x45B938 (buff damage), 0x432F80 (recovery),
+0x4293EC (detection), 0x43A948 (Vision Quest ranged reach).
+
+Yavaun Unbound Herdmaster change: Shama'Li unit type 45 replaces its unused
+Summoning spell slot with Bonca Taming. It targets only a living neutral Bonca
+within 2 map tiles, costs 20 mana, and permanently transfers ownership. The
+manual lists this as a Herdmaster-only innate ability, not a spell learned by
+Jyo the Helper or other Shama'Li. The attached icon is converted to the native
+24x24 indexed resource format and loaded through the virtual RES.001 resource.
+
+Notable verified discrepancies from simplified help:
+- Mind Blast: repeated 12-HP raw pulses, 10 mana each, armor bypass.
+- Healing: up to 8 HP per paid 12-mana pulse; not a one-time full heal.
+- Fiery Bolt: 20..40 before armor, 7x7 scan in Yavaun Unbound. Crumble: 300..400 before
+  armor, 7x7 scan, de-duplicating multi-tile targets.
+- Command Voice: chance clamp(100-floor(current HP/2),0,100) percent;
+  native range 1; eligible attempts consume 60 mana even on failure.
+- Blood Boil: 45 seconds, +3 armor, +2 speed, +10 ordinary damage;
+  halves the recovery base; ordinary expiry kills the target.
+- Meteor Storm: six rectangular area shapes; 8..20 raw impact damage;
+  16-tick impact schedule and 6-second nominal lifetime.
+- Nature's Voice: entry threshold 40 mana, effect drains 100/clamps at
+  zero; mana tiers give 1%,31%,61%,91% inclusive-roll success.
+- Personal Vision Quest: no healing in Yavaun Unbound; +4 sight, +2 speed, +6 ordinary
+  damage, max ordinary detection; +4 ranged reach when base reach >1.
+- Summoning: one real creature, 300-second nominal lifetime.
+
+Starting Tha'Roon access: the clan begins with Cruiser, Mind Blast and Fear
+research flags set. Ministers (unit type 12) and Psychics (unit type 20) begin
+with Mind Blast and Fear in their learned-spell slots; these access flags are
+also granted to matching units created later.
+
+No separate neutral learned-spell entries were identified. Innate special
+labels are documented separately, without inventing mana/DPS/area values.
+Timing is in simulation ticks, not elapsed Windows clock time. Runtime
+learning/regeneration timings, scenario unlock branches and creature pools
+remain explicitly qualified in the manual.
+
+Authoring: work/spell-manual/reference.json, work/unit-manual/build_manual.py.
+Research evidence: work/spell-manual/casting.c, effects.c, mechanics.c;
+work/unit-manual/native.txt and texts.json. Keep the JSON and PDF synchronized
+when mod changes affect the documented spell behaviour.
+
+Herdmaster field learning: after the Guru-led clan research, type 45 is granted
+Insight directly in the field for the normal 100 R learning fee. It does not
+need to enter the Temple or another building. The Guru research action is
+consumed as a clan unlock and the Guru cannot cast Insight. Enhanced UI
+right-click toggles self-only auto-cast with no target-selection popup.
+
+Shared reveal: native temporary-sight rectangle update at 0x455D2B now applies 0x42AD50 to each direct mutual ally as well as the caster. Existing local display hooks remain. Rectangle arguments and timed reveal source are retained. Build passed; hook uniqueness checks passed; full launcher self-test subsequently failed its unrelated health-bar installation-status assertion. Live gameplay has not been checked.

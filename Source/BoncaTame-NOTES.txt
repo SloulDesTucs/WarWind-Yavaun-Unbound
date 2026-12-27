@@ -1,0 +1,28 @@
+Herdmaster spell access - 29 October 2026
+========================================
+BoncaTameEligibleCaster validates type45, living unit-extension identity, current
+Shama clan ownership, hired flag0x80 and ordinary active/visibility state. It
+must not depend on Unit+39 bit16, because it is also used to grant that bit.
+BoncaTameCaster adds the learned-bit check for validation/casting.
+InsightTick calls BoncaTameGrant on each unit; a first grant preserves other
+spell bits and sets native HUD dirty bit4 for selected actors. Existing-save
+units acquire access on the same tick path. No mana is refilled or charged by
+granting the ability. Existing base-mana patch at RVA0xB41EA supplies twenty.
+Native Cast Spell command availability (0x44E7CC -> 0x44CE00, condition at
+0x44D3BF..0x44D3DB) checks known spells and positive current mana after native
+hired-unit filtering; it has no extra mercenary-role prohibition. Zero current
+mana can still hide the native command until regeneration. Native affordability
+and range metadata remain 20 mana / 2 tiles. The guaranteed permanent ownership
+conversion uses the existing Nature's Voice routine and chance interception.
+BoncaTameTests.cpp covers the live grant tick, selected-HUD dirty request,
+existing-known-bit preservation, newly hired and saved eligible units, rejected
+unhired/dead/hidden/wrong-identity/wrong-race units, strict neutral Bonca target,
+conversion dispatch setup and exact mana handling. 38 checks passed. The
+conversion fixture verifies dispatch and temporary state, not native ownership
+counter bookkeeping or a live HUD click. Native HUD logic was inspected separately.
+
+30 October menu correction: grant innate knowledge in native root command menu0x44CE00 and spell menu0x44E530, preserving their original prologues and register inputs. Knowledge can be granted inside buildings; active casting retains its original containment guard. This covers tactical-pause menu use before simulation updates.42 checks include the real native menu missing bit19 before grant and exposing it after the new menu wrapper.
+
+30 October affordability/name correction: the native Summoning cost gate at VA 0x4B6532 still required 25 mana even though the slot metadata had been changed to 20. Set that gate to 20 as well, so a 20/20 Herdmaster can select the command; the effect wrapper restores the new 20 value after native handling. Corrected the short-name override to native RES.000 index 0x669 (0x668 is Insight); the prior 0x66A override was one entry too late.
+
+1 November 2026 live targeting correction: Summoning has a hard-coded self-cast branch at 0x454DE8 and a separate immediate-effect flag at 0x4B6543. Clear both for Bonca taming. Without these changes the first invokes the effect with no target and the second bypasses the strict validator. A live cast from bonca.NSV converted neutral Bonca object 36 to player 1; population increased 11 to 12, and mana was consumed. Native Nature's Voice performs permanent conversion (no Command Voice expiration timer). Range remains 2 and cost remains 20. Rename command resources 0x3F/0x8A/0xD5/0x120 as well as encyclopedia 0x669.

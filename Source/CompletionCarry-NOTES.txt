@@ -1,0 +1,44 @@
+Completion and campaign carryover hooks
+======================================
+RunUnit at 0x4306D0 is wrapped with a stack-local 280-byte observation record.
+The native body, inputs, return register and preserved registers are retained.
+Only the local clan is observed. Building tasks 11..16 use the actual target
+HP transition to native maximum (repair tasks 17/18 are excluded). Vehicle
+tasks 70..72 use their own byte progress field at Vehicle+21 and native
+completion event bit 16 at Thing+20. Training tasks 25..28 require native timer event
+bit 12 and a resulting unit type change. Mine task 74 requires event bit 29
+and a newly created category-5/subtype-0 object; failed placement and existing mines
+are ignored. Messages go through native 0x4183CC with a bounded 90-byte line.
+Task completion bits are at Thing+20, separately from object flags at +16.
+This changes no build/training duration, resource cost, AI decision or RNG.
+
+0x4699D4 cycles Hall candidates. The replacement retains owner/hired/living
+and race checks, existing exclusions for leaders, mercenaries and war machines,
+and permits only ordinary same-race hero IDs (52..59, 61..63). IDs60/64..66
+remain excluded. Selection quota, Hall transfer and mission loading remain
+native. Tests execute actual 0x469AA8 transfer into the Hall's stored records.
+
+Classic armor prints label/value on one line at (531,349), with Speed at
+(531,365). HP retains its native placement. Enhanced UI places Movement speed
+below Armor on the left, both as single-line label/value rows.
+
+Hall Previous uses native increment 2047 (modulo 2048), not a negative integer.
+Call 0x46A6D2 uses the hero portrait/race wrapper. Ordinary role thumbnails
+are still native; role-12 heroes use virtual resource 0x800400F0, frames 0..14.
+Race is assigned to ESI for the learned-spell row as well as the portrait.
+Each face is clipped inside its native racial Hall medallion frame; this is
+separate from campaign background art, action icons and in-game HUD portraits.
+HallHeroTests.cpp runs the actual native card routine and compares its racial
+spell/upgrade draws against ordinary mages, without requiring live DirectDraw.
+
+Numeric ranged damage appends the definition range, including PVQ +4 when
+its base exceeds one. Zero-damage ordinary ranged attacks display range 0.
+
+Auto-cast popup artwork uses fixed even-numbered full-colour sprite frames;
+the adjacent odd frames are silhouettes, not illuminated copies. Composition
+is in the HUD scratch strip, independently of map exploration and fog.
+
+Hero portrait resources also intercept the raw sprite metadata lookup at
+0x41365E. The original path bypasses the resource getter and indexes the
+archive directly; virtual resource 0x800400F0 must use its embedded header.
+HallHeroTests executes that native cache-miss path for all 15 frames.

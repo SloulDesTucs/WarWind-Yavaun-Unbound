@@ -1,0 +1,17 @@
+War Wind: Yavaun Unbound - release branding
+
+Public launcher: WarWind-Yavaun-Unbound.exe
+Public archive: WarWind-Yavaun-Unbound.zip
+Source launcher: WarWind-Yavaun-Unbound-Source.cs
+
+Existing settings remain in WarWindTacticalPause. CmdPauseGraphics folders,
+backup-manifest tags, renderer exports, local deleted-save recovery locations,
+video environment variables and replay protocol signatures are retained as
+compatibility identifiers. They are not current product branding. Do not rename
+them independently of a tested migration. Historical changelog entries retain
+the product name that was in use at the time. Third-party licences remain intact.
+
+Validation: launcher self-test and native patch verification passed. Replay
+format/report regression checks passed (12 + 22). Product metadata, About and
+Manual Guide branding were checked. Manual remains 72 pages; updated Contents
+and comparison page were rendered and inspected. No balance was changed.

@@ -1,0 +1,24 @@
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <initializer_list>
+#include "unitstats.cpp"
+static int checks,prints,wells;static char shown[12][160];
+static void Check(bool b,const char*m){++checks;if(!b){printf("FAIL: %s\n",m);exit(1);}}
+DWORD WatcomCall(DWORD fn,DWORD a,DWORD b){Check(fn==0x42b0d4||fn==0x42b02c,"only read-only native label helpers called");return fn==0x42b02c?2:1;}
+const char* GameText(DWORD r){switch(r){case 0x8000040f:return "Melee Dmg:";case 0x80000410:return "Range Dmg:";case 0x80000411:return "Armor:";case 0x80000412:return "Special:";case 0x80000413:return "Stealth:";case 0x80000414:return "HitPoints: %d";case 0x800003c2:return "Poor";case 0x800003b9:return "Average";case 0x800003bc:return "Normal";default:return "Spells";}}
+void CopyPlain(const char*s,char*d,size_t n){snprintf(d,n,"%s",s);}
+void PrintClipped(int left,int top,const char*s,int width){Check(prints<12,"exactly twelve statistic text rows");Check(left>=536&&left+width<=822&&top>=15&&top+12<=118,"all text fits beside body upgrades without touching group plates or commands");snprintf(shown[prints++],160,"%s",s);}
+void HudArtWell(const Pixels&,int left,int top,int width,int height,HudTone){++wells;Check(left==530&&top==10&&width==292&&height==108,"compact statistics well bounds");}
+int main(){
+ if(VirtualAlloc((void*)0x400000,0x270000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE)!=(void*)0x400000)return 77;
+ FILE*f=fopen("work/shared-native-image.bin","rb");if(!f)return 2;fread((void*)0x400000,1,2391552,f);fclose(f);
+ for(int type=0;type<71;++type){memset((void*)0x5044a0,0,2048*124);memset((void*)0x4ea7a0,0,255*120);U8*t=Thing(1);t[0]=type;t[1]=2;*(WORD*)(t+2)=1;*(WORD*)Unit(1)=1;*(WORD*)(Unit(1)+16)=55;Unit(1)[27]=3;Unit(1)[29]=9;*(U8*)(0x4b3c38+type*32+4)=1;*(U8*)(0x4b3c38+type*32+5)=5;*(U8*)(0x4b3c38+type*32+7)=1;*(U8*)(0x4b3c38+type*32+8)=5;*(U8*)(0x4b3c38+type*32+11)=20;*(U8*)(0x4b3c38+type*32+12)=10;*(U8*)(0x4b3c38+type*32+13)=4;Word((U8*)(0x4b3c38+type*32),1)=100;*game::curSelected=1;
+ *(DWORD*)0x65205c=1;*(BYTE*)0x4b2658=1;Check(UnitStatsVisible(),"every living-unit type has stats");UnitStatsPrepare();Check(!*(BYTE*)0x4b2658,"portrait and upgrades preserved before native draw");prints=wells=0;UnitStatsPaint({nullptr,0},0);UnitStatsDraw(0);Check(prints==12&&wells==1,"all statistics always shown");Check(!strcmp(shown[0],"Melee Dmg: 2-5"),"melee damage and value share one line");Check(!strcmp(shown[1],"Range Dmg: 2-5 (4)"),"ranged damage and value share one line");Check(!strcmp(shown[2],"Accuracy: +20%")&&!strcmp(shown[3],"Evasion: +10%"),"live accuracy and evasion modifiers shown below ranged damage");Check(!strcmp(shown[4],"Armor: 3"),"live numeric armor");Check(!strcmp(shown[10],"Health: 55/100 (0)"),"live hitpoints");Check(!strcmp(shown[5],"Movement speed: 9"),"movement speed uses the live value below Armor");
+ *(DWORD*)0x65205c=0;prints=0;UnitStatsDraw(0);Check(!strcmp(shown[0],"Poor")&&!strcmp(shown[4],"Armor: Average")&&!strcmp(shown[9],"Normal"),"disabled precision uses vanilla labels");
+ }
+ for(int id: {0,0x801,2047}){*game::curSelected=id;*(BYTE*)0x4b2658=1;prints=wells=0;UnitStatsPrepare();UnitStatsPaint({nullptr,0},0);UnitStatsDraw(0);Check(!UnitStatsVisible()&&prints==0&&wells==0&&*(BYTE*)0x4b2658==1,"groups, no selection and invalid units untouched");}
+ *game::curSelected=1;Thing(1)[1]=3;*(BYTE*)0x4b2658=1;UnitStatsPrepare();Check(!UnitStatsVisible()&&*(BYTE*)0x4b2658==1,"vehicle cargo and legacy view unchanged");
+ printf("PASS: %d single-unit HUD checks\n",checks);
+}

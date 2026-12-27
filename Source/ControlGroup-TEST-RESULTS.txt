@@ -1,0 +1,15 @@
+Control-group update: 2026-10-27
+
+PASS 200 membership, camera gating, repeat, timing, digit and native-queue checks.
+Original native assignment/recall executes; selection UI and camera effects are
+substituted to observe calls. Badge commands execute the original queued box
+primitive and both updated visible-unit/vehicle hooks. Digits 1..9 were visually
+inspected from a raster reconstruction of the emitted native drawing commands.
+
+Regression PASS: 235 progress/timer/drawing checks, 27 replay/pause checks,
+22 AI policy checks, 29 allied-request checks, 108 construction/repair checks,
+26 leader-loss checks, 12 replay-file/report checks. Total: 659 numbered checks.
+Launcher self-test and supported WW.EXE byte/signature verification also pass.
+Full-screen gameplay and Enhanced UI camera movement were not exercised in a
+live match; the original native centring call is retained for double taps.
+No user game session or saved game was modified.

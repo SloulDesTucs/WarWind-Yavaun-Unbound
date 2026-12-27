@@ -1,0 +1,52 @@
+ROAD CONNECTION EXTENSION - 28 October 2026
+
+Resources 80010108 / 80010109 are Rock Road / Paved Road. Preserve their
+six original frames; append 240 connection variants from the existing texture.
+Roads connect to road types 3/4 only; walls/Forcefields connect to types 1/2.
+Use native cardinal frame table row 0 for roads and row 1 for walls.
+New diagonal road frames start at 6 (walls at 10), fitting the byte frame field.
+Build-WallArtwork.py now regenerates all four embedded resources. Original
+frames remain unchanged; all 992 frame bounds and sizes are validated.
+3,013 artwork checks cover both roads and both walls, including neighbour
+removal and preservation of all object fields other than the graphic frame.
+
+DIAGONAL WALL CONNECTION ARTWORK
+
+Native world resources 0x800100B6 (Forcefield) and 0x800100B7 (Solid Wall)
+contain ten cardinal connection frames. The native neighbour routine at
+0x424A38 checks cardinal directions only; 0x424B74 chooses the native frame.
+
+WallArtwork-Data.h retains those ten frames byte-for-byte and appends 240
+combinations of cardinal and diagonal connections. Diagonal pieces derive
+from the installed game horizontal wall texture, with transparent palette
+index 0. All new imagery remains derivative of the original game artwork;
+no claim of ownership over the original assets is made.
+
+Build-WallArtwork.py <game folder> regenerates the header using Python's
+standard library. It reads Data/RES.001 and writes only beside this script.
+The native payload embeds the result. No installed resource archive changes.
+
+WallArtworkTick refreshes only the wall graphic frame (object byte 8), using
+existing neighbouring walls. The existing resource lookup hook supplies the
+expanded resources. Native footprints, blockers, prices, HP, build timers,
+wall plans and unit orders are not modified by the artwork code. Connections
+update as neighbours are added or removed. This follows the existing offline
+payload eligibility; network multiplayer has not been validated.
+
+Validation, 28 October 2026:
+- Both 45-degree directions visually joined in a live loaded match.
+- A shallow mixed cardinal/diagonal line visually joined in the extended build.
+- 1510 artwork fixture checks passed for both wall types, all connection masks,
+  removal, map bounds and untouched non-graphic object fields.
+- All 500 frames have valid sizes/offsets; the twenty original frames match.
+- Wall planning 91770, Forcefield 647, replay 51 fixture checks passed.
+  Replay fixtures do not prove complete match playback determinism.
+
+Visual refinement can be done in GIMP, but the current asset generation does
+not require GIMP or a 3D modeller. Gameplay walls are indexed 2D sprites.
+
+30 October 2026 cleanup update: when a wall/road object is marked destroyed but
+still awaits native cleanup, restore its original cardinal frame. This prevents
+a cached extended connection graphic from lingering after destruction. Runtime
+visual behavior has not yet been live-checked in this build.
+

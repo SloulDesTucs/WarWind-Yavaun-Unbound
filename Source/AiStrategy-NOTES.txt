@@ -1,0 +1,112 @@
+Common AI assault and scout safety - 29 October 2026
+===================================================
+
+AiStrategy-Source.h is included by SkirmishAi-Source.h before spell policy.
+The common controller explicitly requires GoalRunning() or LastStandRunning()
+inside AiPlayer. The normal caller still controls offline mode eligibility.
+This excludes campaign state from the new native production-routing policy.
+
+Assault intent
+--------------
+A newly assembled 3-6 troop assault records each actor's owner/type/extension
+and its target owner/type/category/extension. Intent is checked against living
+actors, current enemy relation and observed target visibility before use.
+Human control, explicit ally requests, Guard/Patrol and retreat reservations
+win. Target disappearance, identity changes, ownership changes or lost visibility
+release the intent. Fresh match/load reset clears all intent arrays.
+
+Commitment holds the objective for a bounded nominal 60-second policy budget.
+Time is charged once per distinct observed frame, capped to64 ticks per pass;
+a single frame-clock jump cannot exhaust the budget. These are native game
+clock units, not a wall-clock promise. Immediate local fights may interrupt
+travel, then an idle troop can resume the objective. Study selection and new
+raid selection exclude committed actors; the commitment service never replaces
+a native task above1 (including casting, research, training and productive work).
+
+Committed troops answer defence threats only within10 tiles of their position,
+so one distant allied-area raider does not continually recall an assault.
+Uncommitted defenders retain the existing28-tile interception range.
+
+The old isolated-building-raid regroup test now requires the unit to be within
+12 tiles of its objective and uncommitted. Unchanged target HP during a long
+approach alone is therefore not treated as an arrived stalled raid.
+
+Scout safety
+------------
+All scouts, including additional Tha'Roon combat scouts, evaluate nearby visible
+hostile non-worker unit counts against nearby allied combat support. An
+outnumbered scout or one below half base HP can retreat. A healthy supported
+combat scout remains eligible to fight. The first scout's ordinary exploration
+and own-base emergency behaviour remain available.
+
+Retreat uses native plain movement, never an attack target. Its endpoint must
+increase distance from the visible threat and pass the normal path query.
+The temporary retreat reservation excludes the actor from raid selection;
+new danger can override a recent autonomous attack once without issuing the
+same retreat every policy observation. Unknown enemies do not enter counts. Tracked neutral-owner hostile waves use
+the validated AiEnemy path, so Last Stand and Convoy danger counts do not
+exclude them through the participant-only GoalUnit predicate.
+No terrain, costs, combat stats, vision, native path rules or save format change.
+
+Validation
+----------
+AiStrategyTests.cpp uses the real shared policy source and deterministic native
+query substitutes. It covers objective retention, immediate defence/combat,
+return after combat/work, ally requests, identity/visibility, capped time,
+finite expiry, long approaches, combat-scout danger/support, retreat endpoint,
+retreat repeat protection, match reset and Guard/Patrol protection.
+The test does not attach to a game or certify sustained battle effectiveness.
+A new recorded match is needed to measure strategic results.
+
+29 October follow-up batches
+---------------------------
+AiInsightOrderAllowed runs after ReplayObserve at the canonical action boundary,
+so attempted native commands remain observable even if rejected. Only computer
+Insight actions are filtered: already learned bit, twenty mana, missing upgrades,
+not a Guru; allowed retries are spaced four simulation seconds apart.
+Explicit college recovery reuses native operation 2 eligibility and dispatch.
+Shama caster gate 9 caps expansion at three while fewer than two warriors exist;
+clans with no leader retain conversion routes. Recorder/schema/report support
+reason 9 without reinterpreting any existing reason.
+Scouts search expanding eight-direction rings to 64 tiles; idle worker recovery
+adds a third pass of radius 64 only for AI. Neither search reveals unseen
+resources or bypasses route validation. No save formats or base unit stats change.
+Regression checks: production 32, shared AI 103, worker recovery 49. Passed in
+isolated fixtures; Windows fixed-address reservation failures are setup skips,
+not test passes. Live-match behavior has not been certified.
+
+Production-target priorities (29 October 2026)
+--------------------------------------------
+AiTargetPriority-Source.h classifies live racial buildings with definition role
+0 (Courthouse) and 1 (Inn), for all four six-building race families. Strategic
+scores subtract 48*48 squared map tiles for those buildings, and 64*64 for an
+exposed leader during Annihilation. Assassinate retains its existing large
+leader bonus. Distance is clamped to 2*192*192 before subtraction; if no owned
+building exists, surviving owned units supply the nearest reference position.
+Bonuses are applied only after AiEnemy and GoalVisibilityReason accept the
+object. They do not reveal hidden leaders, share enemy knowledge or change
+victory predicates. Fresh assaults use the new scores; valid committed squads
+retain their objectives until completion, loss of visibility, expiry or another
+existing intent invalidation. Neutral-owner wave enemies retain their selection.
+Every accepted enemy is scored even after the local 255-target buffer fills.
+While already fighting a visible production building within ten tiles, nearby
+workers are not local diversions; they also do not trigger committed-raid
+interception. Hostile military still interrupts through ordinary local combat.
+Explicit ally requests, Guard/Patrol, busy tasks and human control remain owned
+by their existing policies. No save-format or base unit-stat changes.
+Validation: 26 target-priority, 103 general policy, 35 assault/scout commitment,
+32 production/spell policy checks passed. Fixtures skip unavailable fixed memory
+reservations rather than count them as passes. Full battle performance requires
+new-match observation, not a claim from isolated tests.
+
+30 October completed-record follow-up: Eaggra/Shama elite caster priorities wait for four regular/advanced caster-family members. Shama native caster growth is bounded after four casters until warriors catch up; initial two-warrior core protection remains. Normal basic reserve is three when a hired living own specialist exists, otherwise four. Native economic, payment, explicit orders and leader-loss protections remain.
+
+Obblinox AI prioritizes caster facilities and Crumble study, balances caster/warrior recruitment, and assembles equal Crumble-ready caster/Veteran pairs. Crumble favors spotted Inns and Courthouses; Fiery Bolt targets enemy clusters or Shamans while checking nearby allies. Shared AI policy applies across supported modes.
+
+Tha'Roon AI prioritizes Clairvoyance learning on the Minister and one Psionic at home, then reveals search areas and known hostile bases. Ordinary assaults balance Rogues and Psychics. One available empty Cruiser may carry three Psychics against a revealed leader; it returns to base after the strike, mana depletion or casualties and waits for replacements and mana. Targets update only while spotted. This transport policy requires live validation.
+
+2 November recording follow-up: request technical facility role4 before absent arcanery role5 where racial construction allows, and specialist training operation11 if that builder is absent. Eaggra missing scouts can take priority at >=3 mages and >=3 warriors. Native costs and prerequisites remain authoritative.
+
+AI follow-up: gathering districts use leaders before headquarters exist and avoid already claimed explicit nodes. Leaderless enemy units take priority over their buildings; other opponents follow, with building cleanup last. Unprepared military can respond to nearby detected threats. Minister/Psionic Clairvoyance study gets priority and reveal searches cover edges and interior. Native costs, visibility and recruitment consequences remain enforced.
+
+3 November recording follow-up: Tha'Roon clans request the native University/caster-site construction at 1,500 credits instead of waiting for 2,000, when an Inn exists, at least three workers remain, and no caster site exists. This supports the recorded Clairvoyance-first strategy; native queue eligibility and actual cost remain authoritative. No broader recruitment or target-policy changes were made from a single match with substantial clock discontinuities.

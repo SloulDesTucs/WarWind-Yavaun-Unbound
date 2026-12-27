@@ -1,0 +1,104 @@
+Interrupted worker gathering recovery
+====================================
+
+Recording checked: 20261027-114247-29ae31, local player 1.
+- Worker 3 stopped wood gathering near (93,20) around 22:55 at full health,
+  with target 0. It remained idle until another gather order around 23:54.
+- Later wood attempts around the same patch also returned to idle.
+- It stopped crystal gathering near (88,12) around 27:29 and received another
+  crystal order around 28:47.
+- Worker 103 finished a building task around 18:15, then remained without work
+  until a new gather order around 21:42. New recruits also waited near the Inn.
+  These latter cases do not establish a gathering bug: no continuing job was
+  assigned. Explicit moves and some training tasks also look idle in snapshots.
+
+The recording omits resource-node state, cargo, path queues and exact failure
+reasons. It cannot prove depletion versus a blocked approach for each incident.
+Do not classify every task-0 snapshot as an idle worker: movement can use task 0.
+
+Implementation
+- Remember explicit wood/crystal orders and observed active gathering at valid
+  resource coordinates. Retry only that resource kind after four seconds of
+  genuine idle, with no target, queued movement or carried resources.
+- Search within eight tiles of the previous patch. Require a currently visible
+  same-kind node and the engine's region-connectivity check. Issue a normal
+  native gathering command; do not teleport or change resource quantities.
+- Try other nearby candidates after an unsuccessful attempt. Allow at most
+  three unsuccessful attempts, at least five seconds apart. Briefly entering
+  gather state without actually collecting cargo does not reset the limit.
+- Manual Stop, move, build and other replacement orders cancel the old intent.
+  Selection notifications do not. Pending old gather state cannot re-arm a
+  cancelled job before the replacement command applies.
+- Protect training/building tasks, native delivery/cargo, recent damage, traffic
+  yielding and transport-gathering jobs. Never invent work for new idle workers
+  or for builders after their construction order finishes.
+- Reset on load, unit identity change and simulation rewind. Existing active
+  gathering can be relearned from valid native resource coordinates after load.
+- Local-player recovery follows normal eligible gameplay. AI worker recovery
+  uses the same policy in Annihilation, Assassinate, Convoy and Last Stand;
+  campaign AI and friendly convoy workers are not commandeered.
+- Recovery commands use the existing Order wrapper, so Replay Lab marks them as
+  internally issued orders. Optional VehicleGatherStats counters: 224 resumed
+  orders, 225 searches without candidates, 226 explicit cancellations.
+
+Validation
+- 26 focused worker checks, including failed retries, depleted nodes, crystal,
+  four-mode AI participation, Stop, queued movement, cargo, recent damage,
+  training, construction, transport jobs, fog and disconnected resources.
+- 43 integration checks cover the real command hook, selection notification,
+  internal traffic orders, Stop and load reset alongside shared-mode AI checks.
+- Recorder and allied-request fixtures pass; full native harvesting/movement
+  acceptance and long-match behaviour still require a gameplay recording.
+
+28 October 2026 correction from 20261028-190238-220cf0
+----------------------------------------------------
+Saved human worker 2 stands on (29,20), which is not wood; its requested
+wood node is (28,19). Unit+12/+14 are approach/standing coordinates here,
+not proof of the resource tile. Old recovery repeatedly found that bare
+standing tile depleted and reissued gathering. Native kinds 2/3 harvest
+progress was restarted before its 80-tick cycle could complete.
+
+Recovery now preserves an explicit node and protects remaining kind-2/3
+native timers and their completion bits at Thing+20. Recovery cannot
+interrupt harvesting between timer expiry and the native worker update.
+The actual saved state plus the native 0x426F58 timer manager reproduces
+the old resets and completes the remaining 74 ticks without resets with
+the correction. This fixture is not a full live-match test.
+
+Inn visitors can have a clan owner but lack object flag 0x80 (hired).
+Worker recovery, AI military/scout helpers and local traffic yielding
+require that hired flag. Recorded workers 68, 103, 170 and 184 received
+helper gathering orders before native recruitment action 94. After moving
+away from their Inn, recruitment's native building lookup could return 0,
+placing them around Thing-0's default origin. Prevent the premature orders;
+do not teleport existing hired units or rewrite the user's save.
+
+30 October: AI recovery uses own-headquarters resource districts. Nodes within32 tiles of a nearer allied HQ are excluded when an own HQ exists. Hired AI workers may switch resource type after original type search fails; humans retain requested type. Active native harvest timers/cargo remain protected. Reason14 records district redirection distinctly from depletion.53 regression checks pass.
+
+3 November follow-up, current s1 recording:
+- The same P5 Eaggra wood patch was assigned to worker #20 at (167,174) and
+  worker #19 at (167,174), while #20 was later assigned the adjacent tile
+  (167,175). The old duplicate guard compared exact coordinates only.
+- AI node claims now treat touching 8-neighbor harvest tiles as one claimed
+  patch, using either the live recovery intent or the generation-matched replay
+  anchor. This prevents the adjacent-tile overlap seen in this recording while
+  preserving assignments to separate, non-touching resource nodes.
+- The claim remains active while an assigned worker is on native task 9,
+  returning a carried load. This prevents another worker from taking the same
+  patch during the deposit trip. The check runs on AI gathering-order dispatch,
+  so it can redirect both native planner orders and recovery-selected targets.
+- Truly idle, hired basic AI gatherers with no queued task, cargo, damage or
+  movement are assigned visible nearby work after four seconds instead of eight.
+  Explicitly idle specialists remain untouched for the native construction
+  planner. Human orders, recent damage and all existing safety guards remain.
+- The recording does not establish why the user's observed early Obblinox
+  worker idled. The shorter recovery interval addresses the same idle-basic-
+  worker failure mode but needs a fresh match to confirm its effect.
+- P2's first sampled idle-task observations are brief and are followed by path
+  activity or cargo; the samples do not independently confirm a prolonged idle
+  basic worker. Keep this as a user-reported issue for the next recording.
+- No satellite-Courthouse behavior was added. The current AI only requests
+  Courthouse recovery when none exists, and construction orders are constrained
+  near the nearest existing Courthouse. Native support for multiple Courthouses
+  and a safe remote-site dispatch path still need confirmation before enabling
+  additional paid construction.

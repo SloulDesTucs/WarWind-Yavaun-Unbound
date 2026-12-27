@@ -1,0 +1,16 @@
+#include "launchercompat.h"
+#include <cstdio>
+static int checks;static void Check(bool v,const char*n){++checks;if(!v){printf("FAIL %s\n",n);ExitProcess(1);}}
+static void Jump(DWORD to){*(BYTE*)0x414eec=0xe9;*(LONG*)0x414eed=to-0x414ef1;}
+int main(){if(VirtualAlloc((void*)0x400000,0x20000,0x3000,PAGE_EXECUTE_READWRITE)!=(void*)0x400000)return 77;
+ Check(!LauncherPresent(),"ordinary game has no launcher payload");
+ if(VirtualAlloc((void*)0x650000,0x10000,0x3000,PAGE_EXECUTE_READWRITE)!=(void*)0x650000)return 77;
+ Check(!LauncherPresent(),"payload without launcher hook is insufficient");
+ Jump(0x656000);Check(LauncherPresent(),"legacy launcher supports Enhanced UI");
+ void* replay=VirtualAlloc(0,4096,0x3000,PAGE_EXECUTE_READWRITE);Check(replay!=0,"allocate relocated replay window wrapper");
+ *(DWORD*)0x652068=(DWORD)replay;Jump((DWORD)replay);Check(LauncherPresent(),"current replay-enabled launcher supports Enhanced UI");
+ *(DWORD*)0x652068=0;Check(!LauncherPresent(),"missing published wrapper rejected");
+ *(DWORD*)0x652068=(DWORD)replay;Jump((DWORD)replay+16);Check(!LauncherPresent(),"unrelated window hook rejected");
+ Jump((DWORD)replay);DWORD old;VirtualProtect(replay,4096,PAGE_READWRITE,&old);Check(!LauncherPresent(),"nonexecutable wrapper rejected");
+ VirtualProtect(replay,4096,PAGE_EXECUTE_READWRITE,&old);Check(LauncherPresent(),"restored current launcher accepted");
+ VirtualFree(replay,0,MEM_RELEASE);Check(!LauncherPresent(),"unmapped wrapper rejected");printf("PASS %d launcher/display compatibility checks\n",checks);return 0;}

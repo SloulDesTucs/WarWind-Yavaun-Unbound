@@ -1,0 +1,95 @@
+ORTHOGONAL ROAD DRAG HISTORY - 28 October 2026
+
+Road drags append cardinally adjacent cells as mouse movement/draw/release
+samples arrive. The dominant component is applied first when both coordinates
+change in one sample; the previous axis breaks ties. Earlier corners are kept.
+Mouse-move events still reach native input so cursor updates are preserved.
+Repeated draw samples do not alter the route. Retracing an existing tile trims
+back to it; at 192 cells the preview stops extending, preserving the saved-plan
+layout. Only WallDrag gains transient axis state; WallPlan/save format is intact.
+Walls and Forcefields continue to use the original direct Bresenham line.
+Road artwork omits a diagonal link where a cardinal intermediate road already
+connects the cells, preventing graphics from cutting across an L-shaped bend.
+
+Validation: 91,898 planning checks and 2,723 artwork checks. Fixtures exercise
+mouse input/draw/release for both road types, horizontal/vertical/horizontal,
+vertical/horizontal, final-release leg, repeated redraw, backtracking/capacity,
+native construction cost/timer/cancellation and unchanged direct wall drags.
+No new live multi-corner mouse gesture test was performed in this update.
+
+WALL AND ROAD LINE EXTENSION - 28 October 2026
+
+Commands 0x4B/0x4C: solid wall / Forcefield (existing shared queue).
+Commands 0x4D/0x4E: Paved Road / Rock Road (added).
+Native categories/types: 5/1, 5/2, 5/4, 5/3 respectively.
+Price tables: 4B62B0, 4B62BA, 4B62C4, 4B62CE.
+Road placement uses native 4249C8(EAX=0, EDX=x, EBX=y), not the wall's
+425568 blocker check. All retain native timer event 1D and completion rules.
+Road completion also queues native continuation; suppress it through the
+existing queued-action caller check, then Stop after the planned endpoint.
+Both road types count as existing roads, not walls, when advancing previews.
+Road builder eligibility uses native 4508DC menu availability, excluding only
+its insufficient-funds bit (plans can wait). Forcefields still require the
+existing Tha'Roon Architect gate. The nearest eligible selected builder wins.
+All four commands use the existing version-1 optional saved-plan block and
+record ordinary delayed commands for replay; no new save layout required.
+
+Validation: 91,857 planning checks, including native cost/timer/cancellation
+for all four tools, native availability with mixed selected workers, saves,
+no prepaid queue, existing road/wall distinction and continuation suppression.
+Live Rock Road runs: 6 diagonal tiles and 11 shallow diagonal tiles completed
+at their endpoints. Forcefield and road artwork share exhaustive mask tests.
+No user save was overwritten. Full network/replay determinism is not claimed.
+
+PREVIOUS WALL-PLAN IMPLEMENTATION NOTES
+---------------------------------------
+DRAG-TO-PLAN WALLS
+28 October 2026
+
+Select solid wall or Forcefield, hold left mouse on the map, drag a straight
+line and release to confirm. The closest selected eligible builder takes the
+line. Later segments remain hollow outlines, not Thing objects. Native wall
+construction remains responsible for placement, walking, work timers, charging
+and creating the completed wall. Neither preview nor waiting queue spends money.
+
+Right-click/Escape cancel selected plans; Stop or replacement task cancels the
+corresponding builder queue. Cancellation removes outlines before another tick;
+construction already started follows native spending rules. Wait for resources;
+skip invalid tiles; a worker standing on its own target can step aside natively.
+
+Input entry 41fd58 wraps, rather than replaces, the existing pause/group input
+chain at 650004. Non-wall input must reach that chain unchanged. Map queue flush
+draws outlines after map sprites, with command-buffer bounds and HUD clipping.
+
+Save: optional WARSAV block size 1, count sizeof(WallPlanSave)-8, magic WPLN,
+version 1, FNV checksum over plans plus magic/version. Append before colour and
+fixed mode trailers. Validate all actor identities/counts/tiles before restore.
+Preserve native active work timers; refresh previousFrame after accepted load.
+
+Replay: queued segments are delayed local player commands (kind 1). Disable
+autonomous queue dispatch during playback so the recorded commands are not
+duplicated. Stop first uses normal GatherOrder cancellation, clearing resource
+automation before a builder takes the line. Tactical pause uses normal input.
+
+Native continuation fix: leave vanilla placement immediately on drag press.
+Reject local wall automatic continuation calls from the native queued-order
+dispatcher (return 4893ea), including late calls after a line ends/cancels.
+Explicit plan segments use OriginalAction and remain replayable local input.
+Stop the native builder after the last planned tile is completed.
+
+Validation: 91,770 wall planning fixture checks, including native start/timer/
+cost, line continuity, preview/cancel, sequential queue, save append/restore,
+corruption and input chaining. Forcefield availability/construction:647 checks.
+Replay fixture:51 checks. Launcher self-test and WW.EXE verification pass.
+Live test with latest launcher: Shama'Li Initiate cannot access Forcefields;
+horizontal line x13..20,y19 completed exactly 8 walls, bank5000->4600, no
+extra continuation. Vertical x22,y17..25 completed exactly9, bank4600->4150.
+Paused line displayed free outlines, right-click removed them immediately;
+no charge while paused. No user save was overwritten. Fixtures do not establish
+full replay-match determinism or all-map route correctness.
+
+30 October 2026 behavior update: right-click no longer clears an active wall/road
+plan or drag. It is passed to native selection handling so it only deselects the
+unit. Escape, Stop and a replacement build order remain cancellation routes.
+The old paused-line right-click observation above describes a prior build.
+

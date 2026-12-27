@@ -1,0 +1,39 @@
+Control groups: unique membership, number badges and double-tap centring
+
+Ctrl+1..9 assigns the native selection. Units assigned to another group are
+removed from older groups; unaffected members remain in their original order.
+Native assignment is hooked at 0x47adac, so legacy assignment paths also obey
+this rule. The 18th-slot native terminator cannot erase the adjacent group.
+The native group table remains 10 x 18 WORDs at 0x4b99e0; no duplicate cache.
+
+Single recall selects through original function 0x47ae00. Only its centring
+call at 0x47aeb1 is gated during a Yavaun Unbound hotkey recall. A second fresh press
+of the same group within 350 ms enables the original 0x42196c path, preserving
+classic and Enhanced UI camera behaviour. Other keyboard actions, different groups, assignment, local
+player changes or simulation rollback reset the sequence. A third tap starts
+a new pair. Logical Alt excludes recall; group 0 retains legacy behaviour.
+
+GroupInputEntry wraps payload 0x650004, preserving the original message/key/
+flags registers and comparison. WM_KEYDOWN/SYSKEYDOWN bit 30 detects repeat,
+so holding a number does not become a double tap. The logical digit callback
+is installed in slot 0x652044. Pause/replay hooks at 0x65003e and 0x650056
+remain separate. Ctrl/Alt state uses the existing remapped modifier bytes.
+
+The visible-unit queue invokes GroupNumberDraw via the existing progress
+callback at 0x652040. Vehicles now invoke that callback too. Only living local
+units/vehicles in their native visible draw queue qualify; embarked units,
+menus, dialogs and positions overlapping HUD boundaries are excluded. Badges
+remain visible when health bars are off and do not occupy health/progress bars.
+Gold 5x7 digits sit on an 8x10 dark backplate at the upper-right of each unit.
+Rows use the native queued rectangle primitive, layer 6, with no border. The
+renderer/display add-on needs no update for this feature.
+
+Build-ControlGroups.py and Build-UnitHp.py rebuild embedded stubs; rebuild the
+native image with Build-VehicleGather.py, then run Build-Launcher.ps1.
+
+ControlGroupTests.cpp executes original native assignment/recall with selection
+UI and camera effects substituted. It tests 200 conditions including all nine
+digits/full groups, unique membership, camera gating, timing, repeat, native
+input wrapper, original rectangle queue, both visible-unit/vehicle hooks and
+classic/Enhanced viewport limits. UnitProgressTests accepts an optional current
+HP payload .bin argument. Full-screen gameplay layout still needs user testing.

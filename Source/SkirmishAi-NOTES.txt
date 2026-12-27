@@ -1,0 +1,131 @@
+SHARED OFFLINE AI
+=================
+Scope: Annihilation, Assassinate, Last Stand, Convoy and original Scenario (former FFA / Us vs. Them), started through the setup UI. GoalAllowed deliberately has no generated/community-map requirement. Campaign AI and human-controlled slots remain excluded. Explicit allied requests and special tasks take priority. Existing saves use their objective footer; this does not invent a missing objective for an unrelated legacy campaign/scenario save.
+
+Visibility
+- Native 0x42AA9C ABI: observer EAX, level EDX, half-tile X EBX, Y ECX.
+- The old preliminary level-5 query demanded full reveal, explaining Seer-dependent engagement. Ordinary sight uses level 1 as the preliminary query; the target's actual 0-4 concealment level is then checked separately.
+- Native integration tests reveal only the ordinary layer and retain higher stealth; unseen observers remain rejected. Full-map zero-filled tests alone were insufficient.
+- Gathering/resource memory and allied buff visibility use the same ordinary-sight correction. No map-reveal writes were introduced.
+
+Production
+- Real WW.EXE operation table: operation 5 mask 0x10 role 2 hires workers; operation 6 mask 0x40 role 4 hires mercenaries; operation 11 mask 0x80 role 3 trains specialists; operation 12 mask 0x400 role 5 trains scouts; operation 13 mask 0x800 role 6 trains advanced scouts; operation 14 mask 0x100 role 7 trains warriors. The operation records have a 16-byte stride; previous 8-byte interpretation and report labels were wrong.
+- Combat counts exclude scouts. Worker goals grow from 8 to 16. Supplemental warrior training requires at least 6 workers and 1500 credits and remains bounded by army/economy counts.
+- Facility masks: Inn role 1 / 0x2; Home role 2 / 0x40000000; College role 3 / 0x1. A surplus can request a second Inn, enough Homes for the proposed population and a missing College. Native planner/dispatcher at 0x490B44 / 0x490554 retains affordability, sites and dependencies; requests are not confirmed completions.
+
+Combat and scouts
+- Role 5/6 scouts are excluded from assault groups. They move toward nearby unseen reachable locations and retreat from exposed enemies or isolated building attacks. A healthy scout can remain available to native defence at its own nearby base. Explicit pings remain protected.
+- Mercenaries and role 7-13 combat units participate. Hidden/contained units are excluded. Squads contain 3-6 units and need a frontline role (4,7,8,12,13) for a proactive assault.
+- Nearby target engagement is protected against distant squad reassignment; units can break off a building target for nearby defenders. A stalled isolated building raid can regroup after 20 seconds without observed HP progress. This is not a full tactical planner.
+
+Workers
+- Human unassigned units remain untouched. Basic AI workers idle for eight seconds with no target, path, delivery, training, transport automation, Guard/Patrol or recent injury can select a nearby visible reachable resource. Specialists remain available to native planning. No hidden resources are revealed.
+
+Validation
+- 56 AI policy checks, 40 worker checks, 52 mapped-engine save/visibility/dispatch checks (including Scenario FFA and team contexts, all community objectives and campaign exclusion), 70 recorder checks, 1425 hero regression checks; auto-cast and Insight suites and launcher self-test also passed.
+- Native action bodies are fixtures in the integration test. Full live-match production throughput, pathfinding acceptance and strategic balance require a new match recording. No improved win rate or completed-building count is claimed.
+
+Diagnostics pointer 0x652054 remains ABI-compatible. Modes 0 Annihilation, 1 Assassinate, 2 Last Stand, 3 Convoy. The fighter count now represents combat candidates, including additional Tha'Roon scouts. Request bits/dispatch counters mean requests, not completed production. Compare work timers and later entity counts in Replay Lab. Playback still requires the original recording build; old recordings remain readable for analysis.
+
+28 October native-table regression: SkirmishAiTests accepts a WW.EXE argument, reads the operation table from its PE sections and verifies that the supplemental training bit selects native role 7, not role 6, for all four warrior definitions. Policy checks cover shared objectives; live strategic outcomes still need a fresh match.
+
+Leader-loss fallback (AiLeaderLoss-Source.h)
+- Runs only after the shared offline AI and living-participant gates. Annihilation, original Scenario, Convoy and Last Stand use the same provider; eliminated Assassinate players are not revived by this policy. Human/local players and campaign AI are excluded.
+- Re-evaluates the live leader and hired survivor identities. Phase 1 releases basic workers from gathering, retaining already-active training. Native 0x47A32C validates training and 0x474CB4 queues it: operations 14 warrior, 16 mage or 12 scout, in that order. No resource/upgrade grants or permission bypass. Native specialists with no valid conversion join the survivors unconverted.
+- Owned available combat/scout troops escort a training worker. Nearby visible enemies take priority for combat units. Active training and explicit ally requests are preserved. Available owned vehicles can follow after conversion; hidden/contained units and unhired Inn visitors are excluded.
+- Actual kind-12 work timer changes and worker transformations reset the progress timeout. Two minutes without progress cancels stalled training through native Stop. Blocked/no remaining training transitions to reinforcing allied hired military; troops with a hostile target are preferred over idle forces. No ally: ordinary combat continues, without new recruitment requests.
+- States are derived again after load/reset, with no additional save-format block. The worker-recovery integration guard prevents the normal gathering recovery helper from competing with the leader-loss plan.
+- Native AI planning and movement can still reject or supersede orders; policy/dispatch tests do not establish full-match strategic success. Use a fresh recording to assess the result.
+
+29 October racial production and spell policy
+- AiProduction-Source.h: direct native operations 12/14/16/17 supplement the
+  native prerequisite planner. A queued identity lease blocks replacement building,
+  research and training dispatches for at most 30 seconds before training starts;
+  a started training identity can stay tracked for 120 seconds. It grants nothing.
+- AiSpell-Source.h: only AI clans study. One study trip per clan, bounded travel,
+  native 99 research and 125 spell learning, normal payment and timers. Advanced
+  spells still require an advanced caster. Eaggra aims for four Druids then an Arch
+  Druid. The native planner remains responsible for facilities and prerequisites.
+- Area checks use the possible Meteor rectangle's four-tile half-extent, and
+  Fear's four-tile area; currently nearby allies veto automated casts. Moving
+  allies can enter the area later. Conversion only attempts visible nearby enemy
+  non-worker/non-leader units with a nonzero native success chance; native rolls
+  and immunity checks remain. No long-range chase to force a conversion.
+- Two or more casters, or two combat Tha'Roon scouts, can satisfy the assault
+  composition condition. A scout is retained for reconnaissance. Other races'
+  scouts retain the exploration/retreat policy.
+- ReplayQueueEntry now combines the native queue ABI trampoline, the gameplay
+  assignment guard and separate read-only production observations. It is installed
+  regardless of whether Replay Lab is recording. Recordings keep the same ABI8.
+- Native research relocation uses 0x4500B0; basic Defender requirement is the
+  U16 research field at 0x4B4252. The obsolete unlock was bit 2, performed by an
+  Initiate/Designer in Temple. Elite research bits 1 and 4 now use Temple; source
+  Disciple/Defender classes and Outpost promotion requirements remain.
+- Automated fixtures validate policy, actual native research masks, untouched
+  other-race research, native callback wrappers, save/visibility gates and launcher
+  patch overlap. Live-match throughput, study arrivals and combat results remain
+  to be assessed in a fresh recording. Existing games must restart via the new
+  launcher; existing saves retain completed research bits.
+
+Elemental follow-up supersedes the earlier elite-research relocation: Grand Master and Templar no longer require research at any site. Guru-led Temple research now offers only the missing Elemental bit 0x4000, at 1500R. Shared AI study uses that same availability and native payment/completion path. See ElementalResearch-NOTES.txt.
+
+29 October recorded-match corrections (supersedes earlier lease/reserve notes)
+- Study movement is native action 0/target 0, with exact owned-footprint and
+  native-definition arrival checks. Leader-loss friendly-anchor movement uses
+  the same safe target-free semantics. Enemy attacks retain nonzero targets.
+- Training travel tasks 25-28 are not proof of payment/start. A kind-12 native
+  timer or completion-pending bit protects paid work; stationary approaches use
+  repeated capped pass observations before recovery. See AiTrainingRecovery-NOTES.
+- The normal native queue and supplemental military helper preserve four hired
+  basic workers that are not already queued/active trainees. Specialist training
+  and elite promotions remain legal. A clan without a leader retains its
+  separate conversion policy. Recruitment goals count basic workers only.
+- Request a missing role-3 military facility with 3 workers/1500R, then a
+  missing role-5 caster facility with 4 workers/2000R and a military facility.
+  A second Inn can be requested with 4 workers/5000R. These are requests to the
+  existing planner, not guaranteed builds or grants. Fixture validates native
+  role-5 request mask 0x8 from operation 4.
+- Non-Tha'Roon new-scout training is withheld when two scouts already exist
+  and fewer than two combat units are available, while the leader lives.
+  Existing training, elite promotions and leaderless fallback remain available.
+- All shared offline mode gates remain: Annihilation, Assassinate, Last Stand,
+  Convoy and original Scenario. Campaign, online and human slots are excluded.
+- Validation uses mapped native action dispatch, actual saved entrance state,
+  ordinary visibility/session gates and policy fixtures; no live match was
+  interrupted. Future match outcomes and full native path throughput are not
+  certified by these tests.
+
+
+29 October match 15:29 corrections (current rules)
+- AiPromotionNative-Source.h wraps the candidate CALL at 0x475527 and the
+  destination CALL at 0x475597. Only active offline
+  computer Shama'Li promotion source-role9 / facility-role4 maps to Temple5.
+  Original 0x474888 still selects candidates and 0x474A58 selects the site;
+  their result/register/flags ABI is preserved. Metadata0x4B79A0 is not globally changed. Human/campaign/other-race
+  routing retains the native facility argument.
+- The actual ending save reproduces old selector result0 and NULL site. The
+  corrected route selects Shaman139 and the actual Temple. Full native queue
+  assignment dispatches action129 to Temple origin+1,+1, retaining the20850R
+  bank and metadata4. Only the allocator and final action boundary are fixture
+  substitutes in that queue check; candidate/site/queue bodies are native.
+- Non-Tha'Roon scout quota is2+combat/6, capped4. The leader-loss exception and
+  four uncommitted basic-worker reserve remain. Existing troops are untouched.
+- Eaggra prioritizes a first Arch Druid after its first Druid; Shama'Li aims for
+  a Guru after two Shamans. Native unlocks, facilities, cost and candidate rules
+  still determine whether the requested promotion can happen.
+- Missing Inn: with a worker and affordable native price, request only recovery
+  construction, suppress supplemental military conversion and try the original
+  eligibility/dispatcher path. Pending paid training and ally reservations win.
+  Missing Courthouse reserves its live definition price; no unverified direct
+  Courthouse construction was added. Clans without workers are not resurrected.
+- AiSpell-Source.h checks the native learning mask before a study trip. Shama
+  Healing uses existing action66, known spell/mana/range and native effects.
+  Only visible hired living allied units missing>=10HP qualify; no Inn visitor,
+  hidden/contained target or vehicle; a patient is claimed once per helper pass.
+  Assault commitment, ally requests and Guard/Patrol exclude routine study.
+- See AiStrategy-NOTES.txt for capped assault commitments, local interception,
+  resume-after-combat and retreat protection. Fresh match/load clears intent;
+  there is no new save block or replay format. Old saves can be loaded through
+  the updated launcher, but old recordings retain their original build/rules.
+- Rebuilt main release and Manual Guide must stay synchronized. A new recorded
+  match is needed to establish live economic/strategic outcomes.

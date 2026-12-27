@@ -1,0 +1,20 @@
+ROAD FACTION AVAILABILITY - 28 October 2026
+
+Only Eaggra and Obblinox may start Rock Road construction. Paved Roads are Eaggra-only and require a Worker (type33) or Artisan (type34).
+RoadOwnerAllowed reads the builder owner's selected faction, not its unit
+model: clan IDs at 0x544122 + (owner-1)*257 are Tha Roon=0, Obblinox=1,
+Eaggra=2, Shama Li=3. Invalid owners are rejected.
+
+The 0x4508dc menu hook rejects menus 9/10 for forbidden owners; Paved Road task 0x4d additionally checks the actor type at order and construction time. Rock Road task 0x4e retains race access for Eaggra and Obblinox.
+GatherOrder and WallOrder reject road commands 0x4d/0x4e. WallCanBuildLine
+also gates new and restored plans. The 0x436acc construction hook rejects
+category 5 types 3/4 before payment or timer changes, covering AI starts.
+No existing road tiles are removed. Other construction types are unchanged.
+
+Validation against the installed executable:
+- ForcefieldTests: 776 native menu/construction and policy checks.
+- WallPlanningTests: 91,897 planning checks.
+- ReplayLabTests: 51 recorder/injection/observer fixture checks; this fixture
+  does not establish full-match replay determinism.
+- Launcher self-test and executable verification: exit 0.
+- Manual page 5 rendered and visually checked.

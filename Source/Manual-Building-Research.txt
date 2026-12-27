@@ -1,0 +1,41 @@
+Manual Guide building reference - 28 October 2026
+
+24 racial buildings, six for each race. Each race's buildings immediately follow
+its racial spells: overview and three illustrated two-building profile pages.
+The manual now has 88 pages. User approved footprint and Home housing capacity.
+
+Primary numeric source: installed WW.EXE, table VA 0x4B5E4C, 24-byte records.
++0 role/category; +1..2 maximum HP; +7/+8 occupied map footprint width/height;
++14..15 listed banked-resource price; +16 unresolved/runtime timing category.
+All raw records and executable SHA-256 are retained in Manual-Building-Reference.
+Building names come from RES.000 text entries 0x1A9 onward. Images use the
+packed graphic identifier at +10, RES.001 frame 1 (completed roof), the installed
+palette, and native transparent index zero. A roofless frame was rejected at QA.
+
+Dependencies and housing: installed publisher Dependency Charts.pdf (four
+racial charts) and native help entries 0x64A-0x655. Housing per Home is Tha'Roon
+4, Obblinox 3, Eaggra 4, Shama'Li 5. These are documented native rules; no mod
+housing change was found. Footprints describe occupied tiles, not sprite extent.
+Dependencies are the documented ordinary worker routes, not a claim that every
+scenario's construction restrictions have been reverse engineered. The Eaggra
+leader's construction capability is noted as an additional route. The Obblinox Cathedral requires an Engineer and Tech Facility in Yavaun
+Unbound; the mod removes the native Garage research prerequisite.
+
+Construction investigation: Ghidra read-only project exports in workspace
+work/building-manual/buildings.c. Native 0x42EA08 applies building work and
+reschedules through 0x42E984; 0x44C028 adjusts/clamps building HP/progress.
+0x42E984 consults the runtime timing table around 0x4B269C and building data.
+BuildingSpeed-Source.h multiplies positive work by four and clamps remaining
+HP. This is not proof of a universal wall-clock duration or a direct conversion
+of timing-category bytes to seconds. No fixed construction-time values are
+published. Travel, pauses, interruptions, damage and runtime settings matter.
+Building HP/cost/footprint definitions remain native in the current mod.
+
+QA: all 24 buildings and numeric HP/prices checked against the final PDF;
+four housing rows and all footprints checked; section ordering and profile
+links checked; Contents compared with the final page map; text extents checked
+on all 88 pages. Eighteen changed/QA pages rendered; all building pages viewed
+individually or in contact sheets. No game code or balance changed.
+
+Workspace authoring sources: work/unit-manual/build_manual.py and
+work/building-manual/{extract.py,reference.json,portraits/}.

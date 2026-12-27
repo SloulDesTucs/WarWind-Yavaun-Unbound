@@ -1,0 +1,48 @@
+﻿AI spell-study travel correction - 29 October 2026
+=================================================
+
+The recorded match 20261029-123410 showed P2 Shaman #6 attacking its own
+Temples and P3 Druids attacking their own Conservatory after study requests.
+The matched source supplied action 1 and the facility as nonzero target.
+
+AiSpell-Source.h now sends native action 0 with target 0 toward the interior
+of an owned role-5 study facility. The facility is retained only in helper
+memory; it is never supplied as an attack target. Actual study requires both
+actor position inside that exact owned facility footprint and the native
+facility-definition lookup. Sharing the same building type elsewhere cannot
+satisfy arrival. Research/learning still uses native actions 99/125, with
+unchanged availability, learning prices, research prices and native timers.
+
+The helper validates actor owner/type/extension and facility owner/type/
+extension, protects productive native tasks and explicit allied requests,
+and bounds travel time and no-movement retries. Native path rejection leaves
+control available. A clock reset invalidates the lease. Human-controlled
+clans are excluded. A loaded hired AI caster still performing the diagnosed
+self-owned study-facility attack is released with plain movement; a player's
+orders or reserved ally request are not changed.
+
+Scope remains the shared offline provider: Annihilation, Assassinate, Convoy,
+Last Stand and original Scenario. Campaign AI remains outside that provider.
+No save blocks, faction permissions, spell statistics or resource grants were
+introduced. The AI does not receive guaranteed spell success or free research.
+
+Validation
+- AiStudyTravelTests.cpp: 32 checks pass. Coverage includes safe travel target,
+  exact arrival, native availability dispatch, preserved funds, ownership and
+  identity changes, pings, human slots, active native work, visitors, rejected
+  paths, bounded retries, clock reset and stale self-facility attack recovery.
+- Mapped installed WW.EXE test runs the real 0x48A684 action dispatcher and
+  0x42B344 task setter. It reproduces the prior attack task/nonzero target and
+  verifies plain movement resets them and writes the interior destination.
+  Rendering refresh, path computation and attack-path probes are substituted
+  in that focused ABI fixture. This is not proof of a full live path through
+  a crowded entrance or completion of paid study in a real match.
+- Tests use a separate mapped process. No live game or user save is edited.
+
+Build fixture with the same i686 compiler as the payload, using -std=c++17
+-fasm-blocks -fms-extensions -O2 -static and an image base outside the native
+0x400000 mapping (the established fixture uses 0x30000000). Pass installed
+WW.EXE as the sole argument to include the real-dispatch checks. Without it,
+the pure policy checks still run. Retry exit 77 if the mapping is unavailable.
+
+30 October: basic Eaggra Druids seek Regenerative Touch instead of having no preferred spell. Advanced casters retain Meteor Storm priority. Individual learning checks native spell price against bank rather than requiring1500R. Research still needs its separate existing budget. Known regeneration targets wounded nearby hired allies without another buff. Known Guru Insight is permitted by the shared AI order check.60 policy/native-dispatch checks passed.

@@ -1,0 +1,34 @@
+Forcefield passage rule - 28 October 2026
+
+Native subtype: category 5, type 2. Do not rewrite map objects or shared
+terrain: permission depends on the actor owner and current mutual alliances.
+
+425568 entry: ground tile clearance, EAX actor, EDX Point pointer.
+43cae4 entry: vehicle footprint clearance, EAX actor, EDX x, EBX y.
+4397e1 and 43eb06: the two native type-2 crossing-damage calls are disabled.
+LandRoutes: clear enemy barrier cells in private scratch bitmap, including
+2x2 vehicle-anchor overlap. Apply to AI/neutral wave actors when needed.
+
+309 native-fixture/policy/routing checks pass, including all 64 owner pairs,
+mutual and one-way alliances, vehicle corner overlap and a detour around a
+barrier. Launcher self-test and supported WW.EXE validation pass. These do
+not substitute for a full live match. In-game movement remains to be tested.
+
+This incremental change does not yet implement the other requested structure
+cost/HP, naming/build restrictions or ranged-only mine-targeting changes.
+
+Name/cost follow-up:
+41094c resource lookup override preserves native lookup for all other text.
+Replace command IDs 23/6e/b9/104, help 549 and wall help 627..62a.
+Keep original O marker as F<o>rcefield.
+4b62ba actual cost table: 70/60/45/60 (each native solid-wall price +10).
+323 native fixture checks pass, including replacement and fallback text ABI.
+The prior note about pending cost/naming is superseded by this follow-up.
+
+Exclusive construction follow-up (28 October):
+4508dc availability (option8): owner race0 / type14 Architect only; actual bank
+and 70R cost, no other tech/building dependencies. 436acc construction entry
+also rejects invalid actors before native charging/timer creation. GatherOrder
+and wall drag queue enforce the same actor identity/race rule. 647 checks pass.
+The pending restrictions note above is superseded. HP+20 and separate mine
+changes are still pending.

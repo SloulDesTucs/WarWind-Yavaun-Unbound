@@ -1,0 +1,125 @@
+31 October 2026, combat/spell batch 11 correction:
+- Rogue, Assassin, Ranger, Defender and Templar hit modifiers now use native Accuracy (+11) and Evasion (+12) fields. Removed the invalid code-site hook.
+- Unit manual stat definitions corrected to describe attacker accuracy and target evasion.
+
+31 October 2026, combat/spell batch 11:
+- Fiery Bolt area changed to a 7x7 scan; Personal Vision Quest no longer heals.
+- Rogue/Assassin/Ranger gain universal accuracy bonuses of 20/25/10 percentage points. Rogue/Assassin/Defender/Templar evade 10/15/15/20 points of hit chance.
+- Updated unit and spell source data and the bundled manual.
+
+Yavaun Unbound unit manual maintenance
+===============================
+
+1 November 2026: Healing costs 12 mana per pulse and restores up to 8 HP. Updated spell reference, AI/autocast thresholds and bundled PDF.
+
+2 November 2026: Obblinox health regeneration is 1.5 HP per native interval; Tha'Roon, Eaggra and Shama'Li regenerate 0.15 HP per interval, accumulated as fractional HP. The interval follows game speed; mana regeneration and armor are unchanged. Updated unit profiles, stat explanation, and bundled PDF.
+
+31 October 2026: Sorceror and Warlock maximum HP increased by 10; Biker remains 1000R. Updated the unit manual source data and bundled PDF.
+
+Standing user instruction: keep the unit manual and main mod release synchronized.
+
+Whenever War-Wind-Unit-Manual.pdf is updated, bundle the latest PDF in the
+Yavaun Unbound release folder and main ZIP before completing the task.
+
+Whenever the mod changes information covered by the PDF, revise the manual
+as part of the same update. This includes unit/vehicle/building balance, construction, dependencies, combat,
+resources, upgrades, detection and recruitment. Unrelated mod changes do
+not require a PDF revision.
+
+Verify the standalone PDF, release-folder PDF and archive entry match exactly.
+Follow the PDF authoring skill and visually inspect changed pages.
+Preserve all other current mod files when rebuilding the archive.
+
+Workspace authoring sources: work/unit-manual/ and work/building-manual/
+Standalone PDF: output/pdf/War-Wind-Unit-Manual.pdf
+Bundled PDF: outputs/WarWind-Yavaun-Unbound/War-Wind-Unit-Manual.pdf
+Main archive: outputs/WarWind-Yavaun-Unbound.zip
+
+Spell coverage: the manual includes the 20 faction spells and neutral ability
+notes. Update Source/Manual-Spell-Reference.json and the PDF together when
+spell costs, range, duration, damage, healing or status effects change.
+
+Buildings: retain all 24 racial profiles directly after each race's spells.
+Include HP, price, documented dependencies, footprint and Home housing capacity.
+Update Manual-Building-Reference.json with numeric/dependency changes. Do not
+publish unverified fixed construction seconds; see Manual-Building-Research.txt.
+
+29 October 2026: bundled PDF updated with basic Defender research removal, Temple-based elite scout/warrior research, and racial AI army/spell priorities. Research relocation and other-race preservation validated against native masks. Manual pages 26, 27 and 81 contain the affected roster/AI notes; visual QA completed for pages 26 and 81.
+
+29 October 2026, Elemental revision: updated Guru and Elemental profiles with Guru/Temple research for 1500R and no old Cruiser/Guild House/Outpost route. Removed research requirements from Grand Master and Templar profile notes. Outpost/Disciple retain their existing non-research prerequisites. Native paid completion and actual Guru-to-Elemental transformation covered by 678 fixture checks.
+
+29 October AI recovery revision: page 82 documents normal gathering-worker
+reserves, facility priorities, training-approach recovery, safe study travel and
+shared offline scope. Unit/building/spell prices and base statistics unchanged.
+Manual now has 91 pages; updated contents/links generated and new page rendered
+with Poppler for visual QA. Standalone and bundled PDF synchronized.
+
+29 October promotion/assault revision: updated AI page82 with Temple routing
+for computer Guru promotions, native Healing, availability-checked study,
+limited assault commitments, retreat protection, continued scout quotas and
+missing-Inn recovery. The document remains91pages; onlypage82textchanges.
+Unit, building and spell statistics/costs remain the same. Standalone, bundled
+and archived PDFs must be synchronized after visual QA.
+
+29 October 2026: War College is available from match start to all four races;
+Scout/Warrior research gates removed while advanced unit-count requirements
+remain. Insight is a one-time Guru-led clan unlock, followed by ordinary
+non-worker learning and field learning for Herdmasters. Revised spell and building
+notes are in the PDF; rebuild and synchronize standalone, bundled and archived
+copies.
+
+29 October 2026, Bonca Taming and hero eligibility: added Bonca Taming as the Shama'Li Herdmaster's innate 20-mana spell, with range 2 and permanent ownership transfer of a neutral Bonca. This replaces the Herdmaster's former Summoning slot and is not assigned to Jyo the Helper. Jyo's eligibility requires a living Shama'Li Shaman. In multiplayer, eligible same-race human players get first refusal on unique heroes before computer players. Manual pages 33 and 84 cover these rules; page 33 visually checked. Keep standalone, release and archive PDFs synchronized.
+
+29 October 2026, unit rename: the Shama'Li unit profile and Bonca Taming references now use Herdmaster, matching the in-game unit name.
+
+29 October 2026, unit balance batches 1, 4, 5, 6, 7 and 8: revised hero HP,
+War Machine movement, Shama'Li attack/recovery profiles, Herdmaster statistics
+and Biker death burst. Manual source data and profile notes updated. Rebuild the
+standalone PDF, synchronize release/archive copies, and visually inspect pages.
+
+
+29 October 2026, separate balance batches 1, 4, 5, 6, 7 and 8: heroes gain
+15 HP except The Minister; the four War Machines lose 2 speed; Shama'Li Grand
+Master and Defender lose ranged attacks and recover in 20 ticks; Herdmaster
+stats are revised; Biker gains sight/cost changes and a native 5-9 adjacent-unit
+death burst; Templar loses ranged attack and recovers in 15 ticks. Unit data and
+notes updated. Manual is 92 pages; pages 5, 25-28, 40, 44 and 59 visually
+reviewed. Standalone, release and archive copies must match.
+
+29 October Jyo hire correction: updated profile59, hero eligibility reference and Inn recruitment explanation to state Shaman condition for arrival and hiring, no legacy population limit and zero native hire fee. Clarified already-known Insight casting before clan research. Rebuilt92 pages; visually reviewed pages6,30,84,87.
+
+30 October latest match: AI production/study page83 now notes Druid Regenerative Touch preparation and individual learning-price checks. Rebuilt92pages and visually reviewed page83. Standalone and bundled copies synchronized.
+
+30 October 2026: clarified that Obblinox Engineers alone can build landmines;
+updated Squire/Knight attack profiles, Eaggra Druid Regenerative Touch access
+and threefold pulse rate, and wall-plan right-click behavior. Updated the Manual
+Guide balance notes and synchronized standalone/release/archive PDF copies.
+
+30 October 2026 follow-up: melee-only units retained nonzero native ranged
+reach even after ranged damage was zeroed, allowing ranged orders/animations.
+Zeroed ranged reach for Squire, Knight, Defender, Grand Master and Templar;
+updated the manual's stat tables to show no ranged reach for those profiles.
+
+30 October 2026 correction: Grand Master retains its original ranged attack
+(7-16 damage, range 5); restore those base values in the unit table and leave
+its melee recovery at 20 ticks. Defender, Templar, Squire and Knight remain
+melee-only.
+
+
+31 October 2026, unit balance batch 10:
+- Squire speed 7, Knight 8, Biker 9, Rover 11, and Cruiser 11.
+- Biker death burst is now 9-13; Rover death burst is 3-8 against adjacent living units.
+- Rover uses the Cruiser land/water movement class; each Shama'Li player may have only one living Guru.
+- Updated manual source data and profile notes; Synchronized standalone and bundled copies.
+
+
+3 November 2026, manual structure revision: moved Stats explained / combat,
+vision & detection, and movement & economy below Multiplayer / leader survival.
+Moved Neutral creatures after Vehicles. Removed the requested AI, Inn recruitment,
+source-audit and other explanatory sections and balance-note text. Updated the
+contents and page references; the manual is now 87 pages. Rebuilt and checked the
+changed pages. Keep standalone, package and archive PDFs synchronized.
+
+5 November 2026: Main launcher source restores adjacent attack reach (1)
+for Squire, Knight, Defender, and Templar. Ranged damage remains zero,
+so the manual still correctly lists no ranged attack.

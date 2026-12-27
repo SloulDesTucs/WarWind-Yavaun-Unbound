@@ -1,0 +1,33 @@
+#include <windows.h>
+#include <stdio.h>
+#include <vector>
+#include <algorithm>
+#include "convoyhud.cpp"
+static bool saveActive;static int marks,checks;static int mx,my,mw,mh;
+bool SaveLoadActive(){return saveActive;}
+BYTE HudColor(HudTone tone){return tone==HudTone::Pale?93:7;}
+void WideFxMarkScreenUi(int x,int y,int w,int h){++marks;mx=x;my=y;mw=w;mh=h;}
+static void Check(bool ok,const char*msg){++checks;if(!ok){printf("FAIL %s\n",msg);ExitProcess(1);}}
+int main(){if(VirtualAlloc((void*)0x400000,0x260000,0x3000,PAGE_READWRITE)!=(void*)0x400000)return 77;
+ *game::currentScreenHandler=game::fnInGameScreenHandler;*(DWORD*)0x4b66ec=1;*(DWORD*)0x612550=1;
+ bool enabled=true;int mode=1,lost=0,value=-1;ConvoyHudState state={0x48435657,1,&enabled,&mode,&lost};*(ConvoyHudState**)0x65203c=&state;
+ Check(ConvoyHudValues(&value)&&value==0,"Convoy displays zero before casualties");
+ const int top=551,pitch=layout::kScreenW;std::vector<BYTE> pixels(pitch*layout::kScreenH,0);
+ for(int count: {0,1,20,21,99,500}){lost=count;Check(ConvoyHudValues(&value)&&value==count,"live loss count read exactly");std::fill(pixels.begin(),pixels.end(),0);int before=marks;ConvoyHudDraw(pixels.data(),pitch,top);Check(marks==before+1&&mx==10&&my==top-18&&mh==11,"counter anchored just above portrait bar");Check(ConvoyHudChatTop(top)+20<=my,"chat typing line stays above counter");Check(my+mh<top&&mx+mw<=layout::kScreenW,"counter does not overlap portrait or leave screen");int ink=0;for(int y=0;y<layout::kScreenH;++y)for(int x=0;x<pitch;++x)if(pixels[y*pitch+x]){Check(x>=mx&&x<mx+mw&&y>=my&&y<my+mh,"paint remains in reserved strip");if(pixels[y*pitch+x]==93)++ink;}Check(ink>50,"label and digits have visible glyphs");}
+ lost=4;Check(ConvoyHudValues(&value)&&value==4,"restored save count appears without stale cached value");
+ for(int m: {0,2}){mode=m;Check(!ConvoyHudValues(&value)&&ConvoyHudChatTop(top)==top-22,"other map types retain original chat layout");}mode=1;
+ enabled=false;Check(!ConvoyHudValues(&value),"disabled mode hidden");enabled=true;
+ *game::modalDialog=1;Check(!ConvoyHudValues(&value),"modal dialog hidden");*game::modalDialog=0;
+ *game::endScreen=1;Check(!ConvoyHudValues(&value),"end screen hidden");*game::endScreen=0;
+ *game::currentScreenHandler=game::fnMainMenuHandler;Check(!ConvoyHudValues(&value),"main menu hidden");*game::currentScreenHandler=game::fnInGameScreenHandler;
+ saveActive=true;Check(!ConvoyHudValues(&value),"save/load hidden");saveActive=false;
+ *(DWORD*)0x4b66ec=0;Check(!ConvoyHudValues(&value),"campaign hidden");*(DWORD*)0x4b66ec=1;
+ *(DWORD*)0x612550=2;Check(!ConvoyHudValues(&value),"network mode hidden");*(DWORD*)0x612550=1;
+ lost=-1;Check(!ConvoyHudValues(&value),"negative corrupt value rejected");lost=501;Check(!ConvoyHudValues(&value),"oversized corrupt value rejected");lost=5;
+ state.lost=(int*)1;Check(!ConvoyHudValues(&value),"invalid count pointer rejected");state.lost=&lost;
+ state.version=2;Check(!ConvoyHudValues(&value),"unknown bridge version rejected");state.version=1;
+ *(ConvoyHudState**)0x65203c=nullptr;Check(!ConvoyHudValues(&value),"older launcher with no bridge remains compatible");*(ConvoyHudState**)0x65203c=&state;
+ for(int t: {0,10,39}){int before=marks;ConvoyHudDraw(pixels.data(),pitch,t);Check(marks==before&&ConvoyHudChatTop(t)==(std::max)(0,t-22),"hide safely if wrapped portrait bar leaves no text space");}
+ for(int t: {40,100,516,551})Check(ConvoyHudChatTop(t)+20<=t-18,"chat clearance survives portrait row wrapping");
+ printf("PASS %d counter, paint-bounds, chat-clearance and mode/read validation checks. Palette and FX marking are fixture substitutes.\n",checks);
+}

@@ -1,0 +1,66 @@
+﻿ENHANCED UI AUTO-CAST - 28 October 2026
+
+UI: Widescreen/autocast-hud.h, included by hud.cpp. Protocol pointer at
+0x652060 is published by the launcher and validated by VirtualQuery/magic.
+Modes are per native living-unit extension and spell: self=1, military=2,
+workers=4; buffs support combined categories, Fear uses mode 2.
+Buff spell indices: 3 Mind Shield, 7 Blood Boil, 9 Land Vision (self only),
+12 Regenerative Touch, 16 Healing, 18 Personal Vision Quest. Healing supports
+self, military and worker modes and only targets allies missing at least 8 HP,
+avoiding an ineffective pulse. Each Healing pulse costs 12 mana and restores up to 8 HP. Insight (17) is self-only mode 1
+and toggles directly without the buff target popup.
+Hostile-target autocast: 1 Mind Blast and 2 Fear. Right-click toggles each
+direct autocast; both select the nearest visible enemy military target within
+native cast range. Mind Blast uses its original repeated pulses, mana cost and
+armor-bypass effect. Fear additionally keeps its area-safety filter so it will
+not catch allies or workers. Other damage, conversion and summon spells remain
+manual.
+Icons: command 61 Summoning, 67 Warrior, 74 Laborers recruitment.
+
+Native evidence: spell table 0x4b63e8, 18-byte records. Mana at +6 and range
+at +7. Learned abilities use unit ext +39 (0x4ea7c7), mapped to global spell
+indices by native clan ranges [0..4], [5..8], [9..14], [15..19]; see native
+HUD mask builder 0x44e530. Existing buff is Thing +27 (0x5044bb).
+Current sight is unit ext +28. Fog/detection use GoalSpotted native tests.
+Fear is state 4 and scans radius 1..4 without a friend/foe filter; automation
+conservatively rejects nearby allies, workers and buffed military.
+
+Casting uses original command IDs 50+spell, EDX actor, ECX=0, stack tile,
+via OriginalAction. Native dispatch at 0x48d053..0x48d072 calls 0x455184
+for these IDs; no direct effect callback, free mana, range patch or fake
+buff state is introduced. Orders are logged as local replay inputs before
+internalOrder is set; playback suppresses additional automatic decisions.
+Busy training/manual spells are preserved. A 64-tick pending reservation
+prevents multiple automated casters selecting the same pending target.
+
+Save records have ordinary size/count framing, WCAS magic, version 1 and
+FNV-style checksum. Restores validate unit identities and supported mode
+bits before committing. Saves without this record keep auto-cast off.
+The enhanced module must be updated together with the launcher.
+
+Fixture validation: AutocastTests (113 policy/dispatch checks),
+AutocastHudTests (73 click/layout checks), ReplayLabTests (55 recorder and
+save integration checks). Native fixture checks are not proof of full-match
+replay determinism. See work/autocast for live test evidence when available.
+
+The popup is drawn into unused canvas pixels to the right of the HUD and
+composed above the spell grid using one HudBlock. Map cache pixels are never
+painted or invalidated for this overlay.
+
+Live verification: popup, combined mode toggles and active borders verified.
+The expired Personal Vision Quest failed to renew on a hidden hero.
+Corrected self/allied visibility filtering; live recheck passed.
+On s2.NSV the selected hidden hero renewed Personal Vision Quest through the
+native spell command after expiry. Mana decreased from 50 (later 30/36 with
+regeneration), buff ID 6 returned, and its 2880-tick native timer restarted.
+The test shortened only the in-memory existing buff timer. No save was written.
+Other spells remain fixture-verified rather than individually live-tested.
+
+Popup target icons always use the illuminated (odd) command artwork frame.
+Mode activity remains indicated by the animated border, not icon dimming.
+
+Own-clan targets within native spell/caster sight range do not require a separate fog/detection query. This prevents eligible own workers being rejected before Personal Vision Quest dispatch. Allied-clan targets retain their visibility query; enemies retain stealth/detection rules. HUD popup target hover descriptions override the info-well status only while hovering a target icon. 115 native policy/dispatch and 78 HUD checks pass; not a live gameplay certification.
+
+Recruitment filter: require Thing flags +16 bit 0x80 (native hired marker) for automatic casting and targets. Native hire handler 0x48C581..0x48C59E sets 0x80 and clears visitor flag 0x4. Owner affiliation alone was insufficient for waiting Inn recruits. Fear area safety still inspects unhired bystanders. Tests: 122 auto-cast policy/dispatch, 79 HUD, and mapped native bit-operation eligibility transition in ReplayLabTests. Live gameplay has not been retested.
+
+30 October: Enhanced UI protocol copy now matches engine AutocastModes, including Insight17,self mode1. Existing direct right-click handling was unreachable because the UI modes returned0. Guru exclusion removed from engine self-target filter now that Guru may learn Insight after research.125 policy and85 UI click/layout checks passed.

@@ -1,0 +1,86 @@
+Multiplayer Inn heroes
+======================
+- Offline multiplayer mode 1 now permits the native ordinary Inn hero pool
+  without campaign mission allow-lists or campaign availability flags.
+- This applies to Annihilation, Assassinate, Last Stand and Convoy, for human
+  and computer clans. Native recruitment chance rolls, Inn occupancy, hero
+  preferences, hiring costs and each hero's individual conditions remain.
+- Existing active hero definitions remain globally unique, as in the native
+  availability helper. The ordinary selector supplies types 52-59 and 61-63.
+  Scenario-only types 60, 64, 65 and 66 are not added to the ordinary pool.
+- When a same-race human player is present, computer Inns defer a unique hero
+  until every such human player has rejected that hero. Human players do not
+  block one another; rejection history remains per clan.
+- Haggus skips only the campaign race/mission gate in supported multiplayer;
+  the resource threshold and clan-loss comparison remain. The comparison is
+  prechecked to prevent a native failed-comparison loop in the selector.
+- Campaigns and unsupported network sessions retain the native helper path.
+- Hook sites: 0x4562E8 and 0x45654B. Main payload relocation supports both.
+- MultiplayerHeroesTests.cpp executes the original randomized selector with
+  only visitor spawning and random output substituted for an isolated test.
+  It covers every ordinary hero across eight slots, prerequisites, uniqueness,
+  campaign pass/reject paths and the Haggus failure/success cases.
+
+Racial Inn recruitment: offers now match the receiving clan, including computer
+clans and every player slot. Tha'Roon: 52-54; Eaggra: 55-57; Shama'Li: 58-59;
+Obblinox: 61-63. Scenario-only characters remain outside the ordinary pool.
+This filters new Inn visitors; it does not remove already present heroes or
+rewrite scripted scenario spawns. Campaign permission checks remain native.
+
+Helper exception (definition 59, Jyo the Helper):
+- Shama'Li only; bypass campaign gates and the fewer-than-ten-unit condition.
+- Native uniqueness helper 0x456274 is retained.
+- Before the native per-Inn worker/mercenary category split (0x456839),
+  rolls 90..99 may offer him when the preference excludes heroes (threshold
+  at 0x4b6684 + preference*8 >=100). Existing native arrival roll and Inn
+  capacity/spawn helper remain; no extra RNG is consumed.
+- Existing all/hero preferences use the native shuffled hero pool.
+- 1084 checks pass, including all eight slots and executed hook ABI.
+
+Shaman revision: definition 59, Jyo the Helper, requires a living own-clan
+Shama'Li Shaman (type 50), not a Guru (type 51).
+Scan actual unit records, validate extension identity and HP, exclude death
+tasks 2/3. This shared eligibility check covers every recruitment preference.
+The same-race human-first check is applied to Jyo as well as the other ordinary
+unique heroes.
+
+Per-clan rejection rule:
+Native 0x456274 scans the global unit list by hero type, so an existing Inn
+visitor already reserves that identity before hire. No duplicate cleanup
+or replacement of the original list is needed.
+Hook 0x48c1bc is the native Send away execution branch (action 0x5d), before
+native deselection/removal. Capture type and owner while the unit exists.
+Store 15 rejection-mask bytes (types 52..66), one bit for each of eight clans.
+HeroInnAvailable checks the receiving clan mask before all special cases.
+HeroRecruitState-Source.h appends a framed checked version-1 WWHR save record.
+Both manual/autosave paths write it before the existing end-of-file mode
+record. Reset on new game; restore by scanning standard save record framing.
+Absent/invalid records leave empty history. No history can be inferred for
+older saves. Rejection is permanent for this match/save branch, not a profile
+or cross-game ban. Scripted spawns are unaffected.
+1425 checks cover global reservation, per-clan rejection/release for all
+ordinary heroes/eight slots, executed hook ABI, actual append/load, corruption
+rejection and reset. Launcher self-test passes.
+
+Jyo actual-hire correction (29 October 2026)
+------------------------------------------
+The native hero hire helper 0x4569FC still enforced Jyo's old population<10
+condition in case0x456C32, despite the new Shaman-based arrival rule. The supplied
+s1-end state had Jyo object176/ext91 waiting unhired, 45300 banked resources and
+native population Word(clan+152)=12. Calling that native helper on a copied state
+returned0; changing only that counter to9 returned1. Jyo's native hiring fee is0.
+RVA0x56C32 replaces exactly 66 85 DB 74 15 (test bx,bx; je common) with a five-byte
+jump to HelperHireEntry. For ordinary condition-enforcing hires, EDX is the
+zero-based receiving clan index. HelperHireCondition checks the same racial and
+living-own-Shaman rule as arrival, never HeroInnAvailable (which would reject
+Jyo because the waiting visitor itself reserves the unique hero identity).
+Success returns to0x456C4C, preserving native free-hire completion. Rejection
+sets EAX0 before native epilogue0x456C65, giving a consistent boolean for all eight
+clans. BX0 retains the explicit native bypass used by neutral/scripted hires.
+No other hero's case or housing/ownership completion code is replaced.
+HelperHireTests.cpp maps the original supported native code and loads copied
+Thing, Unit and clan records from s1-end without modifying the source save.
+117 checks passed, including reproduction, patched acceptance, all eight slots,
+populations0/9/10/12/99, wrong clan/Guru/dead Shaman and another hero's payment.
+MultiplayerHeroesTests.cpp passed1428 arrival, uniqueness, rejection and native
+selection checks after stale fixture argument/duplicate-line repairs.

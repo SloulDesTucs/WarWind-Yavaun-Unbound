@@ -1,0 +1,38 @@
+Enemy-target and native damage attribution investigation - 2026-10-27
+
+Evidence: recording 20261027-205527-c5b2b4 and its AI debug sidecar.
+The added layer executed 217 passes and made native production dispatches,
+but all observed tactical target counts and helper-order totals were zero.
+Native combat nevertheless occurred. This is not proof the layer was disabled.
+
+Native 0x42AA9C ABI checked against disassembly: EAX observer index, EDX
+visibility level, EBX half-tile x, ECX half-tile y. Its bit-order table uses
+0x80000000 >> x, not 1 << x. A coordinate-specific native fixture now reveals
+one cell for one clan and confirms another clan cannot see it. Uniform all-
+revealed/all-hidden fixtures alone were insufficient to validate coordinates.
+No confirmed argument-order error was found, so targeting semantics were not
+changed by guesswork. Normal fog of war remains required.
+
+AI diagnostic ABI 2 retains its existing prefix and appends six counters per
+player: eligible candidates, rejected flags/bounds, rejected stealth level,
+rejected fog, rejected detection, accepted targets. Counters describe the last
+actual helper pass. Replay Lab exports them in the AI-debug CSV; ABI-1 games
+remain readable with empty additional columns. This diagnostic path covers
+Annihilation, Assassinate, Last Stand and Convoy through the shared helper.
+A subsequent live recording is required to isolate the rejecting predicate.
+
+Damage ABI investigation: native 0x45AA4C uses the incoming EAX source object
+and EDX victim. Spell/projectile impact caller 0x455DDC retrieves a stored
+source object ID before invoking it. Therefore an Artisan ID at impact is not,
+by itself, evidence of an Artisan receiving a direct friendly-attack command.
+The existing recorder captures identity at impact rather than a causal lifetime
+of the originating projectile. Indirect effects, source lifetime/reuse and
+native damage mechanisms remain unresolved. No friendly-fire AI correction
+was made on that evidence alone. A targeted caller/projectile trace is needed.
+
+Worker change is a separate confirmed behavioural improvement: a clan remembers
+sites it has seen depleted; a travelling unloaded gatherer can reroute to a
+visible, connected same-kind resource, first near the original patch and then
+within 32 tiles of its current position. No unseen depletion is inferred.
+Load/map resets clear this memory. Native cargo/delivery, explicit new orders,
+recent-damage protection, tactical pause and vehicle-owned work retain control.

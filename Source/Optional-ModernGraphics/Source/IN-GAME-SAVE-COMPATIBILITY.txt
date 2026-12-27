@@ -1,0 +1,18 @@
+IN-GAME SAVE COMPATIBILITY
+
+The enhanced in-game save inspector now accepts the same checked metadata
+trailers as the main-menu loader: Skirmish objectives, Last Stand/Convoy wave
+metadata versions 1..6, and the colour permutation block. It validates their
+length, supported version and checksum rather than interpreting magic/version
+as a native size/count pair.
+
+Reproduced rejection of 0Skirmish1.NSV and 0Skirmish2.NSV with the old reader;
+the corrected reader accepts both. All 19 existing campaign/scenario saves in
+the installed Saves directory pass, plus valid metadata and damaged/truncated
+metadata fixtures: 32 checks total. The complete graphics DLL builds.
+No save file was modified. Full in-game cross-mode loading was not exercised
+by these reader tests; the existing offline-load preparation path is retained.
+
+Install the rebuilt display add-on after closing War Wind: uninstall the
+previous display add-on with the launcher, then install the updated one.
+The launcher archive alone cannot replace an already loaded game DLL.

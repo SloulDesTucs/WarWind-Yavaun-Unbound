@@ -1,0 +1,19 @@
+using System;using System.IO;using System.Linq;using System.Collections.Generic;using WarWindReplayLab;
+class ReportAudit {
+ static int checks;static void Check(bool b,string m){checks++;if(!b)throw new Exception(m);}
+ static uint Sig(uint type,uint cat,uint owner){return 1u|(type<<8)|(cat<<16)|(owner<<24);}
+ static uint Identity(uint type,uint cat,uint owner){return type|(cat<<8)|(owner<<16);}
+ static void Main(){string folder=Path.Combine(Environment.CurrentDirectory,"work","replay-diagnostics","synthetic-report");Directory.CreateDirectory(folder);var rows=new List<uint[]>();Action<uint,uint,uint,uint,uint,uint,uint,uint> add=(k,t,a,b,c,d,e,extra)=>rows.Add(new[]{k,t,a,b,c,d,e,extra});
+ add(5,0,123,1,1,0,0,0);add(10,0,1,2,0,3,5000,0);add(10,0,2,1,8,2,6000,0);add(10,0,3,0,8,1,6000,0);add(12,0,1,123,0,0,0,0);
+ add(7,0,300,Sig(0,1,3),0,20|(20u<<16),1000,1);add(7,0,10,Sig(13,2,1),0,10|(10u<<16),100,1);add(7,0,11,Sig(28,2,2),300,20|(21u<<16),100|(1u<<16),1);add(7,0,12,Sig(30,2,3),0,21|(21u<<16),100,1);add(12,0,2,4,0,0,0,0);add(2,1,11,1,300,20*192+20,1,1);
+ for(uint sec=1;sec<=70;sec++){uint frame=sec*16;add(3,frame,123+frame,0,0,0,0,0);add(4,frame,2,6000,3,2,1,0);if(sec%4==0){add(7,frame,10,Sig(13,2,1),0,10|(10u<<16),100,1);add(7,frame,11,Sig(28,2,2),300,20|(21u<<16),100|(1u<<16),1);}}
+ add(8,1120,12,11,100|(60u<<16),20|(21u<<16),Identity(30,2,3),Identity(28,2,2));add(8,1120,11,300,1000,20|(20u<<16),Identity(28,2,2),Identity(0,1,3));add(8,1120,11,12,100,21|(21u<<16),Identity(28,2,2),Identity(30,2,3)|0x80000000u);add(11,1120,11,25,300,20|(21u<<16),8|(16u<<16),12);add(6,1120,1,90000,0,0,0,0);add(1,1120,10,7,0,10*192+10,1,2);add(9,1120,2,1,2,3,4,1);
+ var f=new ReplayFile{Engine="fixture",Build="fixture",Checkpoint="start.NSV",CheckpointHash="fixture",InitialFrame=0,InitialHash=123,Player=1,StopFrame=1120,Complete=true,Events=new byte[rows.Count*32]};for(int i=0;i<rows.Count;i++)for(int j=0;j<8;j++)Buffer.BlockCopy(BitConverter.GetBytes(rows[i][j]),0,f.Events,i*32+j*4,4);string path=Path.Combine(folder,"match.wwrl"),stem=Path.Combine(folder,"match");f.Save(path);f=ReplayFile.Load(path);f.Reports(stem,"Synthetic fixture; not a real match.");string report=File.ReadAllText(stem+"-report.txt");
+ foreach(string name in new[]{"combat","alliances","work","snapshots","timeline","ai","orders","entities","pauses"})Check(File.Exists(stem+"-"+name+".csv"),name+" exported");
+ Check(report.Contains("worker 10 (Servant) stayed"),"sustained task-zero worker flagged");Check(report.Contains("without a recorded damaging hit"),"military base visit flagged as a hypothesis");Check(report.Contains("retained building target 300"),"stalled targeted order flagged");Check(report.Contains("held at least 5000 credits"),"bank stagnation flagged");Check(report.Contains("Player 2 -> player 3: 1000 HP damage"),"damage attribution matrix exact");Check(report.Contains("Player 3 -> player 2: 40 HP damage"),"opposing damage exact");Check(report.Contains("lethal HP outcomes 1"),"lethal result counted");Check(File.ReadAllText(stem+"-work.csv").Contains("training"),"native work classification");Check(File.ReadAllText(stem+"-timeline.csv").Contains("Yavaun Unbound automation"),"automation provenance");Check(File.ReadAllText(stem+"-timeline.csv").Contains("Local player input"),"local provenance");Check(File.ReadAllText(stem+"-report.html").Contains("INVESTIGATION FLAGS"),"readable HTML report");
+ f.Events[0]=99;f.Save(path);bool rejected=false;try{ReplayFile.Load(path);}catch(InvalidDataException){rejected=true;}Check(rejected,"unknown event rejected");f.Events[0]=5;
+ int eventIndex=rows.FindIndex(x=>x[0]==8);Buffer.BlockCopy(BitConverter.GetBytes(0u),0,f.Events,eventIndex*32+12,4);f.Save(path);rejected=false;try{ReplayFile.Load(path);}catch(InvalidDataException){rejected=true;}Check(rejected,"malformed combat victim rejected");
+ Console.WriteLine("PASS "+checks+" rich recording/report/heuristic/integrity checks.");
+ }
+}
+

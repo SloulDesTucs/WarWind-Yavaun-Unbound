@@ -1,0 +1,8 @@
+using System;using System.Linq;using System.Drawing;using System.Reflection;using WarWindMaps;
+class RichInnerIslandTests{
+ [STAThread] static int Main(string[]args){System.IO.Directory.CreateDirectory(args[1]);int count=0;foreach(string seed in new[]{"rich-center","island-check","eight-players"})foreach(int size in new[]{144,192})foreach(int mode in new[]{0,1,2}){
+ var s=new Settings{Seed=seed,Size=mode==0?size:192,Players=mode==0?8:3,MapType=mode,WaterFormations=64,Natural=true,Corners=mode==0};var r=Generator.Make(args[0],s);int radius=s.InnerRadius;int wood=r.Resources.Where((p,i)=>r.ResourceTypes[i]==0).Count(p=>Math.Pow(p.X/2.0-47.5,2)+Math.Pow(p.Y/2.0-47.5,2)<radius*radius);int crystal=r.Resources.Where((p,i)=>r.ResourceTypes[i]==1).Count(p=>Math.Pow(p.X/2.0-47.5,2)+Math.Pow(p.Y/2.0-47.5,2)<radius*radius);
+ if(wood<80||crystal<30)throw new Exception("Central reserves too low: "+wood+"/"+crystal);if(mode==0&&size==192&&radius<19)throw new Exception("Central island too small");if(mode==0)Generator.Export(r,System.IO.Path.Combine(args[1],"map"+count));if(count==3)using(var image=GeneratorWindow.Render(r,args[0]))image.Save(System.IO.Path.Combine(args[1],"preview.png"));Console.WriteLine(seed+" size="+s.Size+" mode="+mode+" radius="+radius+" center: "+wood+" wood / "+crystal+" crystal");count++;
+ }
+ using(var form=new GeneratorWindow()){var read=typeof(GeneratorWindow).GetMethod("Read",BindingFlags.NonPublic|BindingFlags.Instance);var s=(Settings)read.Invoke(form,null);if(!s.Natural||s.SymmetryMode!=0||s.WaterFormations!=64||s.Players!=8)throw new Exception("Wrong UI defaults");}
+ Console.WriteLine("PASS "+count+" rich central islands, native exports, survival modes and UI defaults");return 0;}}

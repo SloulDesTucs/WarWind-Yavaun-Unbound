@@ -1,0 +1,40 @@
+#include <windows.h>
+#include <cstdio>
+#include <cstring>
+#include "game.h"
+#include "layout.h"
+#include "hud.h"
+static HudBlock g_blocks[8];static int g_blockCount;
+#include "autocast-protocol.h"
+using namespace layout;
+static constexpr int kHudTop=kScreenViewH,kSlot=32;
+struct Commands{int page;DWORD mask;int count;};static Commands commands={2,1u<<3,1};
+static WORD first=1,next;static int race,checks,rectangles;static bool validCommands=true;
+static void Check(bool v,const char*n){++checks;if(!v){printf("FAIL %s\n",n);ExitProcess(1);}}
+static WORD SelectionFirst(){return first;}static WORD SelectionNext(WORD id){return id==first?next:0;}
+static DWORD WatcomCall(DWORD fn,DWORD=0){return fn==0x42b3c0?race:0;}
+static bool CurrentCommands(Commands*c){*c=commands;return validCommands;}
+static int BitOfSlot(DWORD mask,int slot){for(int b=0;b<32;++b)if((mask>>b)&1)if(slot--==0)return b;return-1;}
+static int SlotX(int s){return 1086+s%5*38;}static int SlotY(int s){return 600+s/5*38;}
+static bool SlotAt(int x,int y,int*s){for(int i=0;i<15;++i)if(x>=SlotX(i)&&x<SlotX(i)+32&&y>=SlotY(i)&&y<SlotY(i)+32){*s=i;return true;}return false;}
+static void FillRect(int x,int y,int w,int h,int){Check(x>=0&&y>=0&&x+w<=kCanvasW&&y+h<=kCanvasH,"outline stays in canvas");++rectangles;}
+static void DrawIcon(DWORD frame,int,int){Check((frame&1)==0,"popup always uses full-colour artwork, never silhouette frames");}static void CameraOffset(int*x,int*y){*x=*y=kMargin;}
+#include "autocast-hud.h"
+static AutocastState state={0x41435757};
+static void Unit(int id){auto&t=game::things[id];t.category=2;t.type=18;t.ext=id;t.owner=1;*(DWORD*)((BYTE*)&t+16)=0x80;BYTE*u=(BYTE*)(0x4ea7a0+id*120);*(WORD*)u=id;*(WORD*)(u+16)=100;u[39]=31;}
+static void Right(){Check(AutocastMouse(WM_RBUTTONDOWN,SlotX(0)+10,SlotY(0)+10),"right down handled");Check(AutocastMouse(WM_RBUTTONUP,SlotX(0)+10,SlotY(0)+10),"right release consumed");}
+static void Mode(int m){int x=AcPopupX()+m*38+10,y=AcPopupY()+10;Check(AutocastMouse(WM_LBUTTONDOWN,x,y),"mode press handled");Check(AutocastMouse(WM_LBUTTONUP,x,y),"mode release consumed without game order");}
+int main(){if(VirtualAlloc((void*)0x400000,0x250000,0x3000,PAGE_READWRITE)!=(void*)0x400000)return 77;if(VirtualAlloc((void*)0x650000,0x20000,0x3000,PAGE_READWRITE)!=(void*)0x650000)return 77;
+ *(AutocastState**)0x652060=&state;*game::playerClan=1;Unit(1);Unit(2);
+ Right();Check(acPopupSpell==3&&!AcSelectedModes(3),"right click opens buff menu without toggling");AutocastPopupDraw();Check(rectangles>12,"three mode icons have outlined wells");Check(g_blockCount==1&&g_blocks[0].canvasX>=kScreenW&&g_blocks[0].screenY<kHudTop,"popup composes from scratch pixels above HUD without touching map cache");for(int m=0;m<3;++m){AutocastMouse(WM_MOUSEMOVE,AcPopupX()+m*38+10,AcPopupY()+10);Check(AutocastHoverText()!=nullptr&&strstr(AutocastHoverText(),m==0?"self":m==1?"military":"worker"),"target hover supplies HUD description");}AutocastMouse(WM_MOUSEMOVE,0,0);Check(!AutocastHoverText(),"leaving popup clears description");Mode(0);Check(!AutocastHoverText(),"closing popup clears description");Check(acPopupSpell==-1&&AcSelectedModes(3)==1,"self selected and menu closes");
+ Right();Mode(1);Check(AcSelectedModes(3)==3,"second category combines with self");Right();Mode(2);Check(AcSelectedModes(3)==7,"worker category combines independently");Right();Mode(1);Check(AcSelectedModes(3)==5,"same active icon toggles off only itself");
+ next=2;Right();Mode(1);Check(state.units[1].modes[3]==7&&state.units[2].modes[3]==2,"mode applies to all eligible selected casters");
+ Right();first=2;Check(!AcPopupValid()&&acPopupSpell==-1,"selection changes close popup");first=1;next=0;commands.mask=1u<<2;Right();Check(acPopupSpell==-1&&AcSelectedModes(2)==2,"Fear toggles immediately without menu");Right();Check(!AcSelectedModes(2),"second right click turns Fear off");
+ commands.mask=1u<<1;Check(!AutocastMouse(WM_RBUTTONDOWN,SlotX(0)+10,SlotY(0)+10),"direct damage spell keeps vanilla right click");
+ commands.mask=1u<<9;race=2;((BYTE*)0x4ea7a0)[120+39]=63;Right();Check(acPopupSpell==9,"Land Vision offers self mode");Mode(1);Check(!AcSelectedModes(9),"self-only buff cannot enable military mode");Right();Mode(0);Check(AcSelectedModes(9)==1,"self-only buff self mode works");
+ commands.mask=1u<<17;race=3;((BYTE*)0x4ea7a0)[120+39]=4;Right();Check(acPopupSpell==-1&&AcSelectedModes(17)==1,"Insight right click directly enables self autocast");Right();Check(!AcSelectedModes(17),"Insight second right click disables self autocast");
+ commands.mask=1u<<3;race=0;((BYTE*)0x4ea7a0)[120+39]=63;Right();commands.page=0;Check(!AcPopupValid(),"leaving spell page closes popup");commands.page=2;
+ auto&t=game::things[1];t.owner=3;Check(!AcKnown(1,3),"enemy selection cannot configure autocast");t.owner=1;((BYTE*)0x4ea7a0)[120+39]=0;Check(!AcKnown(1,3),"unlearned spell cannot configure autocast");
+ *(DWORD*)((BYTE*)&game::things[1]+16)=4;Check(!AcKnown(1,3),"unhired Inn visitor cannot configure auto-cast");
+ state.magic=0;Check(!AutocastShared(),"wrong protocol is rejected");printf("PASS %d HUD click/layout checks\n",checks);return 0;
+}

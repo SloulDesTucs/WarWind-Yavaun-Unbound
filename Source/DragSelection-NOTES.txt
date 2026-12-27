@@ -1,0 +1,31 @@
+Empty drag retains selection — 2026-10-27
+
+The mouse-release rectangle caller (return 0x41dc3d) snapshots the native
+selected linked list immediately before its clear loop at 0x41bf5e. Up to the
+native selection limit of 18 IDs are saved in scratch 0x65d820..0x65d843,
+with count at 0x65d814. Other callers, including Select All, capture nothing.
+
+After the native rectangle scan, the existing finish hook at 0x41c08c restores
+saved IDs through native selection function 0x41c730 only if the new selection
+is entirely empty. This preserves native validation and rebuilds the selection
+UI without moving the camera. Snapshot count is consumed on every finish.
+
+Before restoring or prioritizing the scanned selection, remove category-2 units
+whose Thing flags lack the native hired bit (0x80). These are visitors waiting
+inside Inns and are not commandable. Removing them through the native selection
+function preserves list bookkeeping; if no valid units remain, the existing
+empty-drag behavior restores the previous selection.
+An existing mixed-tier selection is restored intact, without applying a new
+military/worker/vehicle priority pass. Nonempty drags retain the existing pass.
+
+The pre-clear hook preserves all registers and replays the exact original
+8 bytes before continuing at 0x41bf66. The existing rectangle, capture and
+finish hooks keep their offsets. The payload remains below its 0x800-byte code
+boundary.
+Build with Build-DragSelection.py --clang <compiler>, then Build-Launcher.ps1.
+
+DragSelectionTests executes the assembled capture/finish code with native
+selection calls substituted by a linked-list fixture. 5,511 checks passed,
+including four-race priority permutations, single/multiple/vehicle/building
+restore, nonempty replacement, invalid object rejection, full selections and
+non-mouse exclusion. Native drawing and sounds were not tested in a live match.

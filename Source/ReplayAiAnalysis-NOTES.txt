@@ -1,0 +1,171 @@
+Replay Lab AI review - 29 October 2026
+=====================================
+
+Open AI analysis in Replay Lab, or from the tactical viewer. The dashboard is
+an offline review of existing observations. Inspect in replay seeks to a
+finding's first recorded frame and selects its actor when available. Format
+2/3 files retain text analysis, but cannot reconstruct a tactical map.
+
+ReplayAiAnalysis.cs produces per-player profiles, per-operation funnels,
+grouped findings and an observed attacker/victim HP-loss matrix. The local
+player is excluded from AI classification; AI control comes from recorded
+clan flags, not slot number. Missing legacy channels use unavailable values.
+
+The production funnel keeps eligibility observations, dispatches, correlated
+training timer starts and class changes separate. Counts need not align and
+are not paid attempts. A repeated identical dispatch for a pending actor is
+not another assignment. Supersession requires the same owner and generation;
+the finding is recorded before a training timer is observed. Repeated pairs
+are grouped with an exact count and their first navigable incident. Training
+completion requires a matching expected class change at generation +1. Owner
+changes, interrupted timers and object reuse cannot certify that completion.
+Recruitment and non-training operations have unavailable completion counts.
+Historic raw prerequisite masks are shown without mapping to current research.
+
+Roster peaks use matched full-snapshot frames and end counts with known hired
+status. They cover regular scout/warrior/caster classes, not an exhaustive
+combat-strength score. Hire observations may precede entity generation events.
+Damage excludes changed-identity calls and uses measured HP loss only. Self
+is own clan; mutual alliances/enemies require same-frame diplomacy. Missing
+or stale relation context stays unknown. Neutral-owner damage is separate.
+
+High banks with unchanged sampled counts and visibility/deployment patterns
+are investigation candidates. Net counts can hide recruitment and casualties;
+helper transitions do not measure continuous activity or intent. Callback-clock
+jumps qualify duration claims; initial probe reset is not a historical gap.
+Candidates and coverage remain visible when noisy observations are capped.
+
+CLI: Source/Replay-Lab.exe --ai-review recording.wwrl
+Writes -ai-review.txt, .html and .csv beside the recording and replaces its
+marked AI-review section in the main text/HTML reports. Repeating the command
+is safe. Analyze recording includes the same review in the full report set.
+HTML text is escaped. No embedded companion path is read by this analyser.
+
+No native event schema, recorder hook or AI policy changed for this dashboard.
+It cannot infer unrecorded actions, exact intentions or full determinism.
+
+Timer-end/class-change handoff correction
+- A matching old-identity timer end can precede the transformed entity sample.
+  Retain a pending handoff for at most 128 recorded ticks (8 game-clock seconds),
+  requiring the operation-specific training task and exact next generation.
+- An observed task change, Stop with ended old-class task, a fresh subsequent
+  training timer, owner/identity reuse or expiry invalidates that old attempt.
+- Completion counts remain observed correlations, not payment/throughput totals.
+  Gaps larger than the handoff window can remain unconfirmed. Do not infer a
+  failed training order merely because a class-change sample was unavailable.
+
+Investigation tables - 29 October 2026
+- ReplayAiTrainingReview.cs reconstructs native training assignments 11-17.
+  Rows retain exact assigned actor/owner/generation, operation-specific timer,
+  bounded end-to-class handoff, Stop/replacement/reuse/disappearance and final
+  unconfirmed states. Positions are observations, not continuous movement.
+- A stationary matching training-task sequence needs at least three distinct
+  position observations over 30 recorded game-clock seconds. It remains a
+  candidate; later training can succeed, and a gap can inflate elapsed time.
+  Worksite identity is accepted only from recorded owned training targets or
+  native timers; a site learned later is not an earlier inspection target.
+- ReplayAiIncidents.cs coalesces identical same-frame canonical context-1 order
+  observations. It associates hired, contemporaneously classified AI attack-
+  capable orders with friendly targets, then checks matching observed identity
+  generations and later measured HP loss within 120 game-clock seconds.
+  Different orders, observed identity changes and removals break association.
+  Unknown damage routines remain unknown. Sparse identity history cannot exclude
+  every unobserved reuse between observations; limits state this explicitly.
+- Spell learning (125), contextual research (99) and cast orders (50-69) are an
+  order ledger. Native spell indices are named; current effects/costs are not
+  applied retrospectively. Any cast from a player, including uncertain control,
+  suppresses that player's no-cast candidate. Unattributed casts suppress all
+  such absence candidates. No accepted/successful/mana-spent cast is invented.
+- Seven AI review tabs include status/type and clan filters, evidence and
+  interpretation limits. New rows inspect recorded actor generations; unknown
+  identities and spell-choice indices never select arbitrary map objects.
+- Reports add -ai-incidents.csv, -ai-spell-orders.csv and
+  -ai-training-journeys.csv. Full text/HTML reports include all rows and limits;
+  focused findings remain capped to avoid drowning useful candidates.
+- No native hooks, AI policy, save schema, recorder ABI or game balance changed.
+  Existing entity-rich recordings can use the evidence they already contain.
+
+Combined investigation brief - 29 October 2026
+---------------------------------------------
+ReplayAiInvestigationBrief.cs produces an agent-oriented TXT/HTML/JSON/CSV
+brief from the existing review and causal data. Full generated causal cases
+and review findings feed the analysis before the focused display caps.
+Recorded control history separates AI candidates from local/other-human
+work probes and unknown control. Priorities order investigations, not proven
+AI errors. Evidence pointers and training outcomes retain uncertainty.
+
+ReplayFile.SourcePath/SourceSha256 are nonserialized report metadata from
+explicit Save/Load paths. The recorded bytes and replay schema do not change.
+An in-memory file with no input fingerprint has no invented recording hash.
+AiReports generates the review, causal exports and brief once per analysis;
+full Reports, automatic Stop and --ai-review share that path. Reports never
+open a recorded embedded checkpoint path for this offline analysis.
+
+AllFindings retains the complete generated review findings; Findings remains
+bounded for UI/text. -ai-review.csv exports their union for compatibility
+with callers adding a focused finding. Causal JSON schema2 exports AllCases,
+with exact primary event/group lists and separate focused/export counts.
+No old format gains telemetry it did not record. No native hooks or AI policy
+are modified by this report update.
+
+Strategic evidence digest (29 October 2026)
+-------------------------------------------
+ReplayAiStrategicDigest.cs consumes recording events and existing qualified
+training journeys/spell orders. First observations are channel-specific, not
+proof of the true first match event. Helper orders can occur after native combat.
+Known-computer event context is required. Completed military class changes need
+an observed computer assignment; unknown-control journeys do not invent training.
+Spell repetition requires known hired AI, a nonzero actor generation and
+canonical deduplicated cast orders. ID reuse cannot merge generations. Exact
+member event ordinals appear in ai-spell-orders.csv; dense groups have at least
+eight orders in an inclusive 64-tick window. Tick windows can contain tactical
+pause orders and are not wall-time rates. Neither repetitions nor order counts
+prove success, failure, payment, mana expenditure or an AI defect.
+Prerequisite groups retain raw native masks, reason flags, bank range at checks,
+and exact member ordinals. Rejections are observations, not distinct paid
+attempts. Current definitions never rename historical technologies.
+New exports: ai-strategic-digest.txt, ai-milestones.csv,
+ai-spell-repetition.csv, ai-prerequisite-blockers.csv. The ordinary AI review
+includes the compact digest, and dense repetitions enter investigation triage.
+Validation: 14 dedicated digest checks, 31 analysis checks, 25 incident/spell
+checks, 25 investigation-brief checks; latest real recording reproduced the
+625-order actor67/g2 Insight group, 627 brief references, and 66 blocker groups.
+No new native instrumentation or changes to live AI were needed for this work.
+
+30 October: strategic digest revision2 adds per-clan production/combat follow-through text and ai-follow-through.csv. Counts separate assignment observations, confirmed military class changes, recruitment rejections, helper assault transitions and observed enemy HP damage; they are not causal conversion rates. Promotions can reuse units. Flag zero observed damage without inferring failure or reachability.
+
+30 October ending-save context: Replay-Lab.exe --ai-review <recording.wwrl> <ending.NSV> accepts an optional third command-line argument. Ordinary two-argument review is unchanged. ai-ending-state.txt and ai-ending-casters.csv read validated native Thing/Unit/clan blocks, report snapshot current mana/raw learned bits and compare last sampled banks and final object identities. Matching ID/type/owner is not proof of identical generation or historical readiness. Save checksum is included. No unit maximum mana or current-build spell effect names are guessed.7 real-save and malformed-data checks passed.
+
+30 October roster-wide readiness candidate: when a complete format-7 recording
+has at least four identified computer clans, eight qualified full snapshots,
+two game-clock minutes of coverage and zero sampled hired regular scout/warrior/
+caster peaks and enemy HP damage for every included AI, the review emits one
+cross-roster investigation candidate. It lists each clan's peaks, assignments
+and class changes and states limits for hero/other classes, raw prerequisites,
+short opening samples and clock discontinuities. It is not labeled as idleness
+or a proven AI failure. This synthesizes existing telemetry; no live AI policy
+or native recording instrumentation changed.
+
+Observation-driven patterns (1 November 2026)
+- Matched full-snapshot candidates cover explicit resource anchors in allied home districts, sampled stationary idle after gathering, first-observed buildings nearer allied headquarters, hired Herdmasters near neutral Boncas, and stationary attack groups sharing unchanged target HP.
+- Require same-frame mutual diplomacy for allied-home classification and known hired state for unit candidates. Entity keys retain generation. Three matched snapshots spanning at least15 simulation seconds qualify recurring patterns; first-observed building geometry is a single-snapshot candidate. Missing snapshots, path/vision/mana and unobserved healing prevent claims of continuous inactivity or failed casts.
+- ai-observation-patterns.csv retains every qualified span; the TXT and main review show at most four examples per kind. Optional user-observations.txt is preserved as reported evidence.
+
+Woodland audit: strategic digest revision 7 reports qualified Tree Growth cast/study orders for every computer Eaggra player; idle caster spatial patterns use complete snapshots. Ending saves report types40/41/56 known-mask bit4 and mana>=45. No terrain suitability, cast success or historical readiness is inferred.
+
+Revision8 follow-up: hostile-building-after-leader-disappearance patterns require prior sampled leader, complete snapshot absence and same-tick hostile diplomacy. Idle-hostile geometry requires hired unit identities. Duplicate gather patterns use explicit node anchors. Clairvoyance reports cast/learning orders plus ending leader/Psionic spell-bit and mana readiness; ally receipt remains unmeasured.
+
+3 November worker/economy follow-up:
+- AI review flags two hired workers assigned to touching (8-neighbor) resource
+  tiles as a separate patch-overlap candidate, distinct from exact same-anchor
+  duplication. It retains both worker generations, tile coordinates and
+  repeated-snapshot coverage, and explicitly avoids claiming simultaneous
+  harvest or a shared native node object from adjacency alone.
+- Explicit gather assignments more than 24 tiles from the nearest sampled own
+  Courthouse produce a remote-resource candidate with the worker, resource
+  kind, tile, Courthouse identity and approximate distance. This is geometry
+  evidence, not proof that an outpost site was available or should have been
+  built. Complete-snapshot gaps and missing anchors remain unavailable.
+- These findings apply to all recorded computer players, including enemies and
+  players outside the human fog. They improve triage for the current recording
+  format without adding native replay events or changing the recording ABI.

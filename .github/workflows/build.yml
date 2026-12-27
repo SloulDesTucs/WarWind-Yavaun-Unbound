@@ -1,0 +1,45 @@
+name: Build and release
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install build tools
+        shell: pwsh
+        run: |
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $tool = 'llvm-mingw-20261020-msvcrt-i686'
+          $archive = Join-Path $env:RUNNER_TEMP "$tool.zip"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261020/$tool.zip" -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne '757fb14aa26fb03499f284eed8d069c4230f21b1b855d7f881149e2e2c9e92ec') { throw 'Toolchain hash mismatch' }
+          7z x $archive "-o$env:RUNNER_TEMP" -y | Out-Null
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "TOOLCHAIN_BIN=$env:RUNNER_TEMP/$tool/bin" >> $env:GITHUB_ENV
+      - name: Compile native and managed projects and package
+        shell: pwsh
+        run: ./tools/build.ps1 -ToolchainBin $env:TOOLCHAIN_BIN
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: WarWind-Yavaun-Unbound
+          path: dist/*
+          if-no-files-found: error
+  release:
+    if: github.ref == 'refs/tags/release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: WarWind-Yavaun-Unbound
+      - name: Publish compiled files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create release WarWind-Yavaun-Unbound.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --verify-tag --title "War Wind: Yavaun Unbound" --notes "Windows launcher, gameplay enhancements, replay tools and map generator for an installed copy of War Wind. Extract the complete ZIP before launching. The game supplies its original cinematics. See the [build instructions and code signing policy](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/BUILD.md)."

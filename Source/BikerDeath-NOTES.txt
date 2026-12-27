@@ -1,0 +1,53 @@
+BIKER DEATH BURST
+=================
+
+The recorded deaths of Bikers 140, 207 and 223 in the completed
+20261029-202930 recording triggered damage calls, but the native routine
+returned without changing nearby units' HP. Their actor task was already 2.
+
+Native damage entry is 0x45AA4C. Its internal continuation 0x45AA52 must
+never be called as a standalone routine because it requires the prologue's
+stack setup. ReplayDamageEntry keeps the complete entry and detects the
+positive-HP to zero-HP edge before recording-only filtering.
+
+Native code at 0x45AB56 rejects dead sources except native category 8.
+BikerDamageSourceEntry retains that exception and permits only a synchronous
+Biker burst matching source ID, extension, self-identity, owner, zero HP,
+victim ID, raw damage -5 through -9, and armor mode 0. Accept at 0x45AB60;
+otherwise retain rejection at 0x45B92D. The source's world data is never
+changed. The saved scope is restored after each burst, including nested ones.
+
+The gate saves flags and all registers. At original native ESP, the signed
+raw damage is word +16 and the armor mode is byte +24. ESI is the source
+Thing pointer; EDI is the victim ID. The helper returns a full int for the
+assembly EAX test.
+
+Targets are hired, living unit objects on adjacent tiles (including diagonal
+adjacency), regardless of owner. Buildings, vehicles, contained units,
+unhired Inn visitors and already dying units are excluded. Active-buff byte
+Thing+27 must not be treated as a containment flag.
+
+Visual: allocate with Native(0x426B34,4,7,source). Set position, frame zero,
+sprite 0x80010104, and owner. Native category-7/subtype-4 update owns frame
+advance and cleanup. This visual has no damage of its own. Allocation failure
+does not cancel the separately applied damage. Use native coordinate sound
+0x47C1B0 with sound ID 0x80020097. Do not call the mine detonation routine,
+which would apply different damage and radius.
+
+BikerDeathTests.cpp maps an original game image in a separate test process
+and reads a copy of an ending save. The native damage routine executes;
+visual allocation and audio requests are observed without a renderer.
+The fixture never attaches to the actual game or overwrites a save.
+Exit 77 means the native image address range was unavailable: retry, do not
+count it as a pass. Use an i686 LLVM MinGW compiler, -std=c++17,
+-fasm-blocks -fms-extensions -static, and a nondefault image base such as
+-Wl,--image-base,0x10000000,--disable-dynamicbase.
+
+The Manual Guide already specifies the 5-9 adjacent-unit death burst. This
+correction makes that documented behavior work; its balance values do not
+change.
+
+Rover presentation separation - 1 November 2026
+- BikerDeathBlast applies both the Biker's extra burst visual/sound and burst damage.
+- Rover shares only the scoped damage path; skip the extra Biker explosion visual and sound so the game's native Rover death animation remains visible.
+- BikerDeathTests includes six Rover damage rolls and verifies no extra explosion effect is allocated.

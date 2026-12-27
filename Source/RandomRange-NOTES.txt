@@ -1,0 +1,25 @@
+RANDOM RANGE DIVIDE-BY-ZERO GUARD
+=================================
+
+Native function 0x00429A28 obtains a random value and calculates an inclusive
+range result. At 0x00429A3A it divides by the signed difference between the
+upper and lower endpoints in ESI. Equal endpoints make that divisor zero.
+
+RandomRangeEntry replaces the complete division/result sequence at RVA 0x29A3A.
+For a nonzero range it performs the same signed division and remainder-based
+calculation, then applies the caller's EBX offset. When the range is zero, it
+returns the fixed endpoint plus the same caller offset. It pops the ECX/ESI
+saved by the native routine and returns to that routine's caller.
+
+The original mapped game image confirms the replacement starts on instruction
+boundaries and covers 8 bytes: idiv esi; inc edx; lea eax,[edx+ecx]; add eax,ebx.
+The guard applies to every native caller, including random attack/effect values,
+without changing nonzero random ranges.
+
+Reported crash address: 0x00429A3A. The exact in-game caller cannot be recovered
+from the address alone, so this corrects the shared divide-by-zero condition
+rather than attributing the incident to one specific unit or action.
+
+Supported executable bytes at RVA0x29A3A: F7 FE 42 8D 04 0A 01 D8.
+The final instruction is add eax,ebx encoded as01D8. Do not substitute
+the equivalent03C3 encoding in the exact supported-version check.

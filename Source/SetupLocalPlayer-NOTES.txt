@@ -1,0 +1,17 @@
+PLAYER ONE LOCAL DEFAULT
+
+On each offline setup window, the first supported map defaults player one to
+the current native session participant ID at 0x612565. Native participant-name
+lookup uses the existing local profile nickname; no fixed name, machine name,
+or Windows account is used. Other slots assigned to that same participant
+become AI, preventing duplicate local assignments. Unsupported slots remain
+closed. The native control refresh renders the resulting player selection.
+
+The default is applied once per opened setup, after a valid player-one slot
+exists. Later timer/map/UI refreshes preserve manual assignments. Network
+provider modes are not changed. Map files and saved games are untouched.
+
+27 fixture checks pass across several participant IDs, including zero and a
+large ID, duplicate cleanup, nickname preservation, closed slots, manual
+selection preservation, unavailable maps and network gating. Native payload
+and launcher builds and launcher self-test pass. No live-game UI run claimed.

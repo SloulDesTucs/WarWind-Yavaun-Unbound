@@ -1,0 +1,7 @@
+Display activation regression
+=============================
+The old LauncherPresent check required the exact relative JMP displacement to 0x656000. Replay Stop introduced a relocated wrapper and published its address at 0x652068. The old guard therefore rejected the updated launcher before HiresInstall ran.
+
+launchercompat.h accepts either the legacy destination or the exact published, committed executable wrapper. Payload allocation identity and window-hook matching remain required. Unrelated and missing hooks are rejected.
+
+Validation: 10 compatibility guard cases; full display-module initialization against the mapped installed WW.EXE with a relocated Replay Stop hook. The latter confirms WIDE activation and initialization logs for 1280x720 gameplay, smooth camera, HUD, menus, save/load and mouse integration. This is an initialization fixture, not a live gameplay session. Update the installed display add-on to deploy the corrected DLL.

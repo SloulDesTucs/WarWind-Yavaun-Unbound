@@ -1,0 +1,57 @@
+CURRENT DISPLAY: Brown building health/construction bars are disabled.
+The final building overlay now draws only Inn recruitment timers.
+Historical implementation notes follow.
+
+Building progress bars
+======================
+
+Inn recruitment
+- Previous indicators entered queue layer 6 before native roof commands.
+- The visible-building entry now collects building IDs rather than painting.
+- A hook at native queue entry 0x44442c flushes these indicators into layer 0
+  (the final native layer) after all existing map/roof commands are queued.
+- IDs are deduplicated per building extension; three-command capacity is
+  checked before each bar. Native five-byte queue prologue is preserved.
+- Existing own-player recruitment timer, gold colour, dimensions and gameplay
+  visibility gates remain. Rendering does not advance recruitment.
+
+Construction
+- Worker construction calls at 0x42ec0a are observed separately from repair
+  calls at 0x42f077. The existing 4x construction/repair boost is preserved.
+- Native 0x44c028 returns completion when building HP reaches the definition's
+  maximum. There is no independent whole-building construction timer in this
+  checked routine: the brown bar follows that actual completion threshold.
+- Track construction identity and read current HP / maximum as a 48px fill.
+  The final construction increment clears the indicator. Ordinary later
+  damage and repair do not start a new construction indicator.
+- Kind-5 native worker construction records, with matching living builder,
+  target and construction task, can restore an active bar after loading.
+- A constructing Inn shows brown; once built it can show its gold recruitment
+  indicator. Other completed buildings have no persistent construction bar.
+- Rendering stays local-player only, uses the same vertical placement, and
+  excludes gameplay menus/end screens and HUD areas.
+
+Validation
+- 650 Inn timer, geometry, ownership, native timer and deferred-render checks.
+- 105 construction/repair checks across all 24 faction-building types, native
+  scaled-work call-site wrappers, completion, kind-5 load recovery, brown fill,
+  final-layer queue order, deduplication, capacity and queue-entry prologue.
+  Native HP mutation is a fixture substitute in this suite.
+- 108 construction/repair speed checks, 202 native group checks, recorder,
+  launcher self-test and exact installed-hook regression checks.
+- No full live-game visual check was performed. These checks verify native
+  queue ordering and state handling; real-game appearance still needs review.
+
+Shared health-bar update
+- The existing brown vertical shape now also represents current building HP
+  below maximum, even after completed buildings later take damage. The
+  constructor-only state remains useful for zero-health foundations, but the
+  visible shape is shared rather than adding a second building HP bar.
+- Brown display is controlled by the same 0x659000 hotkey state as infantry
+  and vehicles. Full-health buildings and vehicles have no health indicator.
+- Foreign building HP requires current native visibility and no concealment;
+  a fog-covered building cannot reveal its current health through this bar.
+- Gold Inn recruitment remains independent of the health toggle. A damaged
+  Inn displays gold seven pixels to the right of its brown health bar.
+- Validation now includes 113 building/roof/health/queue checks and 239 native
+  unit/vehicle/progress checks, including vehicle damage/healing and toggle.

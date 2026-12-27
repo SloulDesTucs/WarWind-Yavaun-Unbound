@@ -1,0 +1,11 @@
+REPLAY INSIGHTS
+===============
+Native replay ABI 7 / file format 5 adds four 32-byte channels without changing existing control offsets. Diagnostics are opt-in observers. Helper decision explanations, evaluated-target visibility transitions, production boundary bank values and worker classification use native state; they do not feed the AI extra information.
+
+Reports: -decisions.csv, -production.csv, -visibility.csv, -worker-states.csv, -insights.txt and additions to the main text/HTML reports. Production outcomes use corroborating timer/type-change observations, and explicitly label first observations and unconfirmed outcomes. Native rejection reasons and exact request-to-completion attribution remain unavailable. Worker states are sampled, not continuous video.
+
+Stop still uses the game-thread window message during pause/unfocus. A completed save is checksum-loaded and checked for the final snapshot and protected starting-save hash. Playback failure reports keep exact-frame component hashes and add a last-earlier-checkpoint interval plus sparse entity-difference candidates with sample ages. Normal changes between samples can explain those candidates; they are not proven causes. Additional players/buildings/vehicles raw snapshots are retained.
+
+Validation: 76 native replay/observer/background-stop checks; 15 new extended-format/report/compatibility checks; existing 12 file and 22 diagnostics tests; pending-stop recovery; AI/worker/hero regression suites and launcher self-test. A preserved real format-4 recording (73648 events) was re-read and re-reported successfully. No new full live match or reliable deterministic visual playback is claimed.
+
+Loaded-build identity: launcher publishes BID1 plus its 64-character SHA256 at 0x652080. Replay Lab ABI 7 reads that identity instead of hashing a potentially replaced on-disk launcher. Older protocols retain the original fallback; new format-5 playback requires ABI 7.

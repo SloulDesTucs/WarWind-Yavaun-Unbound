@@ -1,0 +1,28 @@
+Startup/load crash correction — 2026-10-27
+
+Four Windows crash dumps (WW.EXE processes 24832, 26192, 8384 and 9772) were
+inspected read-only. The failure at 0x269c00 matches a payload base 0x660000
+plus GroupInputRva 0x9c00 minus an erroneous extra executable base 0x400000.
+
+CallHook/JumpHook take executable RVAs, but the three late writes into fixed
+payload memory passed absolute sites 0x650004, 0x65003e and 0x650056. Thus
+branches to GroupInputEntry, ReplayPauseToggleEntry and ReplayFrameEntry
+landed 4 MiB before the intended payload callback. These paths execute when
+entering/playing either campaign or offline multiplayer maps.
+
+AbsoluteJumpHook now converts absolute sites to RVAs before encoding. Other
+ordinary executable patch sites retain their original calculation. No feature
+or saved game was removed or altered. The Inn bar was not the offending jump.
+
+Launcher self-test decodes all three installed destinations at low/high payload
+bases. InstalledHooksTests additionally executes the exact exported relocated
+launcher image and fixed payload bytes, including the three installed jumps,
+ordinary/repeated keyboard input, pause toggle, unpaused/paused/campaign/network
+frame branches and paused Stop acknowledgment. Fourteen execution checks pass.
+Only the original native continuations are replaced by fixture returns.
+
+Previous callback fixtures bypassed the installation branches and therefore
+missed this fault. Existing checks were insufficient to establish load safety.
+A full live campaign/save load has not been run during this correction.
+The separate test executable includes an asInvoker application manifest to
+avoid Windows installer-name heuristics requesting elevation.

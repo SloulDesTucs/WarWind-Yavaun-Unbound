@@ -1,0 +1,33 @@
+Inn recruitment-check display — 2026-10-27
+
+A read-only vertical 5x50-pixel indicator appears three pixels to the right
+of each living local Inn footprint. Its gold 3x48-pixel interior fills upward
+using the native kind-15 recurring timer. The timer is shared by a player’s
+Inns: this is time toward the next chance check, not guaranteed recruitment.
+Full/blocked Inns can still show the check timer without receiving anyone.
+
+Inn types 1/7/13/19 are identified through the native building-class table.
+Building extension ownership/health and live timer actor extensions are
+validated. Prefer the player’s current commander timer, otherwise an existing
+valid own kind-15 timer. No timer means no indicator. The actual recorded
+remaining/original timer values determine fill, without assuming wall seconds.
+
+Native visible-thing entry 0x42048c is wrapped by InnProgressEntry, preserving
+its exact eight-byte prologue and original arguments. Only class-1 draws
+invoke the read-only callback. Width/height come from native footprint data;
+position follows the 24-pixel map grid and current native scroll origin.
+Commands use the same native queued-rectangle primitive as progress/group
+badges. Classic and Enhanced map/HUD bounds are checked. Menus, dialogs,
+other owners and invalid/dead buildings/timer actors are excluded.
+
+The indicator never writes timer, recruitment, influence or pause state.
+Tactical pause naturally freezes its value. No display add-on update is needed.
+Build-VehicleGather.py and Build-Launcher.ps1 rebuild the native image/launcher.
+
+PASS 649 focused checks: all four Inn types and eight local player slots,
+fill progression/geometry, ownership, invalid state, actual native recurring
+timer creation/step/reset, pause redraw invariance, both viewport bounds and
+visible-building entry/prologue. Display rectangles are captured by a fixture.
+Regression PASS: 200 control-group checks, 27 replay/pause checks, launcher
+self-test and executable byte verification. Full-screen gameplay positioning
+has not yet been exercised in a live match.

@@ -1,0 +1,77 @@
+OPTIONAL DISPLAY ADD-ON FOR WAR WIND - CMDPAUSE
+
+Includes independently optional Widescreen UI and F7 Modern Graphics.
+Base Yavaun Unbound works without this add-on. HD videos are included in Source/Videos.
+
+INSTALL / UPDATE
+1. Extract the complete Yavaun Unbound ZIP, keeping Optional-ModernGraphics and Videos
+   inside Source. Close War Wind and open the launcher.
+2. Click Install display add-on (or Update display add-on). Choose WW.EXE if
+   asked. Windows may request permission for a protected installation folder.
+3. To enable widescreen, check Widescreen UI (1280 x 720), then Save & Play.
+   The checkbox is available after installation. Save & Play never installs
+   or updates the display add-on; use the install/update button explicitly.
+4. F7 turns Modern Graphics on/off in a mission. Its setting is independent
+   of widescreen and is remembered. It starts OFF on first use.
+
+WIDESCREEN UI
+Gameplay uses a 1280x720 picture with a wider map and a bottom HUD containing
+the minimap, unit information, selection/group buttons and command icons.
+The opening menu keeps its original 640x480 artwork and glyph controls.
+Other adapted menus use a 960x540 layout from the game's original artwork. Mouse
+coordinates follow the displayed controls. Existing Yavaun Unbound hotkeys remain
+in use; the command grid does not impose different keyboard bindings.
+
+Uncheck Widescreen UI and save to return to the classic layout on the next
+launch. Widescreen is enabled only when launching through Yavaun Unbound.
+The first widescreen build has passed isolated native integration, map/HUD
+composition, input-target, menu-exclusion and installer tests. A full mission
+playthrough is still needed. Some original menu screens retain their native
+layout inside the wider surround. Integer scaling may leave borders.
+
+MODERN GRAPHICS
+F7 toggles soft sprite shadows, contact shading, fire/magic lights, animated
+water and smoother fog of war. Menus, save/load screens and the HUD are
+excluded from scene effects. A Direct3D 9-capable driver is required.
+Do not assign another Yavaun Unbound action to F7 while using the add-on.
+
+SETTINGS
+%LOCALAPPDATA%\WarWindTacticalPause\graphics.ini
+  [Video] HiRes=1 enables widescreen (0 disables it).
+  [Graphics] Modern=1 enables effects (0 disables them).
+Log: %LOCALAPPDATA%\WarWindTacticalPause\graphics.log
+Hotkey settings remain in hotkeys.ini in the same folder.
+
+FILES AND BACKUPS
+The installer manages six files, saving originals when present:
+  ddraw.dll
+  ddraw.ini
+  dsound.dll
+  CmdPauseGraphics\wwfx.hlsl
+  CmdPauseGraphics\wwfx-wide.hlsl
+  CmdPauseGraphics\feature-hires_720.wwp
+Keep <game>\CmdPauseGraphics-Backup until uninstallation. An update restores
+the old installation's originals before installing the new version, retaining
+the original backup chain. Four-file backups from older releases are supported.
+An installation failure attempts to restore the game files automatically.
+
+WW.EXE, game data, original videos and saves are not overwritten. Game-code
+patches are applied in memory. The palette compatibility fix remains active
+while the add-on is installed, even when F7 effects are off.
+
+REMOVE
+Close War Wind and click Uninstall display add-on. Widescreen UI is unchecked
+and disabled until you explicitly install the add-on again. Original files are
+restored and added files removed; unrelated files are preserved. If another
+mod has changed a managed file, uninstallation stops to protect that change.
+Keep the backup folder for recovery. The last game path is remembered in
+%LOCALAPPDATA%\WarWindTacticalPause\graphics-game.txt.
+
+For an earlier manual installation, restore your own original-file backup
+first; the installer cannot reconstruct files already replaced before it
+was used. The F7 toggle disables effects, not the installed renderer wrapper.
+
+CREDITS
+Adapted from WarWind Artificial Remaster by Jean-Laurent Rouzies (MIT).
+cnc-ddraw by FunkyFr3sh and contributors includes Microsoft Detours and
+LodePNG. Full notices are in the package's Licenses folder.

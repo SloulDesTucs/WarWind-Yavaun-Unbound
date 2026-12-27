@@ -1,0 +1,7 @@
+REPLAY STOP CORRECTION
+
+Protocol 6 posts a private window message to the game thread. The native window entry services Stop without advancing simulation, including when tactical pause or lost focus prevents simulation callbacks. Enhanced UI forwards to that entry. No remote worker thread accesses the world.
+
+Delayed acknowledgement writes one incomplete recovery copy and retains recording and Stop state. It does not label partial data complete.
+
+Validation: 67 replay native fixture checks (including real posted Windows-message dispatch with frozen simulation and unchanged world hash/pause), GUI delayed-stop recovery/checksum test, 30 Guard/Patrol checks, 1425 hero regression checks, launcher self-test, native and graphics builds. Full live-game testing and deterministic playback are not established by these fixtures. Existing incomplete recordings remain incomplete.

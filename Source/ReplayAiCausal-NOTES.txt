@@ -1,0 +1,169 @@
+﻿AI investigation recorder: causal observations
+29 October 2026
+==============================================
+
+Purpose
+-------
+Collect decision/work evidence for debugging the common AI. No AI policy,
+world-array, order, pathfinding, resource-query or random-number changes are
+introduced by the new probes. Existing production eligibility channels keep
+their existing native queries. Offline community/Scenario capture only.
+The tactical viewer and deterministic playback guarantees are unchanged.
+
+Compatibility and control
+-------------------------
+New native ABI 9; file format 7. All events remain 8 uint32 words / 32 bytes:
+kind, frame, actor, action, target, tile, context, extra.
+Header/events offsets, 1,048,576-event capacity and Stop protocol are unchanged.
+New recordings require a fresh game started with the updated launcher.
+Formats 2-6 remain readable; new fields in old files are unavailable.
+Kind 21 remains reserved and rejected.
+
+Observation group context (kind 25)
+----------------------------------
+actor=positive observation-group ID; action=actual unpaused work callbacks;
+target=zero-based raw serialized event ordinal; tile=family | paused<<16;
+context=subject; extra=operation.
+Families: 1 production guard (player), 2 training approach (unit),
+3 worker/resource/recovery (unit), 4 bank (player), 5 canonical order (unit),
+6 native production (player).
+Family 5 immediately precedes a matching kind 1/2 context-1 unit order.
+Family 6 immediately precedes a matching kind 18 result. Its operation is
+native operation | stage<<8 (stage 1 eligibility, 2 dispatcher).
+Unit contexts refresh entity identity before emission. IDs join observations;
+they are not persistent attempts, accepted requests, payments or exhaustive
+counts. Multiple hook boundaries can observe the same canonical action.
+
+Production guards (26,27)
+------------------------
+26: actor=group ID; action=player | operation<<8 | reason<<16;
+    target=lease/related actor; tile=observed bank; context=extra=0.
+27: actor=group ID; action=uncommitted basic workers; target=scouts;
+    tile=combat units; context=lease operation; extra=leader presence.
+Unchecked counts/lease operation/leader fields use UINT32_MAX, never fake zero.
+Operation 255 means the helper returned before selecting a native operation.
+Reasons: 0 continuation observed; 1 basic-worker reserve; 2 scout cap;
+3 training-assignment lease; 4 helper bank below 1000; 5 helper army cap;
+6 helper held assignment; 7 helper worker reserve; 8 ally-request reservation.
+Trace existing evaluated branches without repeating native eligibility calls.
+Deduplicate unchanged inputs/reasons; an allowed transition does not establish
+that native dispatch accepted anything. Internal native refusals not captured
+by these guards remain unknown, with existing raw result fields preserved.
+Three-row context/gate/state packets reserve capacity together.
+
+Training approach (28, extra=group ID)
+--------------------------------------
+action=subtype | payload owner<<8 | task<<16 | flags<<24.
+Subtype 0: actor=trainee; target=raw Unit+2 target;
+ tile=position; context=coordinate argument.
+Flags: 1/2 path-word +4/+8 presence; 4 native kind-12 timer present;
+8 completion pending; 16 valid coordinate; 32 next path step unavailable;
+64 destination from a recorded canonical training action 129-132.
+Without 64, coordinates are raw Unit+12/+14 approach fields. Action 98 is a
+class choice, never a map tile. A recorded destination does not prove acceptance.
+Subtype 1: actor=trainee; target=nearby hired occupant; tile=occupant position;
+ context=occupant type | category<<8 | owner<<16.
+Flags: 1 present, 2 idle, 4 same owner, 8 any path-word presence.
+Up to four nearby occupants are facts, not proven blockers.
+Subtype 2: actor=trainee; target=raw Unit+2 target;
+ tile=remaining | total<<16; context=12.
+Raw 16-bit targets (including 65535) are never dereferenced by these probes.
+Invalid native timer pairs are retained with progress unavailable.
+Training workers emit a separate family-3 group for worker/resource payloads.
+
+Workers and resources (29,30, extra=group ID)
+--------------------------------------------
+29: actor=worker; action=owner | task<<8 | flags<<16;
+ target=raw Unit+2; tile=position; context=raw Word22 | raw Word24<<16.
+Flags: 1/2 path-word presence; 4 harvest timer; 8 building-interior flag;
+16 native harvest-completion bit. Cargo words are raw references/slots, not
+verified carried-resource quantities.
+30: actor=worker; action=subtype | owner<<8 | resource kind<<16 | flags<<24.
+Resource kind 1 wood / 2 crystal. Flags 1 explicit recorded anchor;
+2 matching terrain; 4 coordinate valid; 8 approach-only inferred coordinate;
+16 quantity unavailable. Unknown coordinate/raw tile = UINT32_MAX.
+ subtype 0: target=raw Unit+2; tile=coordinate; context=raw terrain value.
+ subtype 1: target=raw Unit+2; tile=coordinate;
+            context=harvest timer remaining | total<<16.
+ subtype 2: target=0; tile=explicit gather/recovery anchor; context=0.
+ subtype 3: target=evaluated recovery-branch reason; tile=argument; context=0.
+Recovery reasons: 3 busy, 4 active harvest, 5 helper knows depleted anchor,
+6 replacement selected, 7 none selected, 8 delivery preserved,
+10 idle gathering job found, 11 none found, 12 old job restarted, 13 not found.
+A raw empty resource tile does not prove clan awareness of depletion.
+Only the already-evaluated reason-5 branch establishes helper knowledge.
+These callbacks add no resource lookup and repeat no helper query.
+
+Bank observations (31, extra=group ID)
+--------------------------------------
+actor=player; action=0 baseline / 1 net increase / 2 net decrease;
+target=previous observed bank; tile=current bank; context=absolute net change.
+Baseline uses identical before/after and zero delta. Checked arithmetic is
+validated by the loader. These are sampled NET changes, not transactions,
+resource quantities, earned-income totals or categorized purchases. Several
+payments, deliveries or scripts can occur between callbacks.
+
+Cadence, safety and interpretation
+---------------------------------
+At most 24 changed actors per 16 real work callbacks, round-robin. Forced
+load/full/Stop probes observe all currently eligible actors. Banks are compared
+each invocation. Tactical pause does not advance callback time. Explicit orders
+and guard/recovery transitions record at their existing boundaries. No raw path
+pointer is read. Timer-array length is checked before access.
+An observer hash is only a deduplication aid. It does not drive AI decisions.
+Variable work packets can end partially at the existing event-buffer limit;
+orphan contexts/payloads stay unavailable and incomplete recordings are labelled.
+
+Reports
+-------
+Analyze recording / --analyze writes:
+-ai-causal-report.txt/.html and -ai-cases.json
+-ai-causal.csv (all payloads, including unjoined evidence)
+-ai-observation-contexts.csv
+-ai-production-gates.csv
+-ai-training-approaches.csv
+-ai-worker-probes.csv
+-ai-resource-probes.csv
+-ai-bank-ledger.csv
+-ai-order-provenance.csv
+-ai-native-production-context.csv
+
+TXT/HTML/JSON cases bundle observed facts and bounded investigation candidates.
+Stationary training / unchanged harvest timer candidates require at least
+three matched observations spanning 480 actual work callbacks. Different
+orders, tasks and recorded identities break correlation. All replacement
+canonical orders conservatively invalidate remembered work destinations.
+Recovery-transition deduplication also includes observed actor generation. No callback interval
+is converted blindly into game-clock or wall-clock seconds. Equal timer samples
+can be separate productive cycles. Missing subtypes never establish no work.
+Cases are not deterministic reproduction saves; unrecorded paths/native failure
+codes, resource quantities and payment sources remain explicit unknowns.
+Per-kind case limits bound review size; complete typed rows remain available.
+No additional public-facing interface was required for this update.
+
+Validation
+----------
+See ReplayLab-TEST-RESULTS.txt for fixture and interoperability results.
+The live user's match was not attached to, advanced, reloaded or modified.
+Full-match timing/performance and strategic outcomes need a new recording.
+
+Exhaustive case exports - 29 October 2026
+---------------------------------------
+ReplayCausalData.AllCases retains the full generated set; Cases is the focused
+bounded text list. JSON schema2 and -ai-case-index.csv export AllCases, with
+separate export/focused/omission counts. Each case has a deterministic local
+ID, primary_evidence_event_indices and primary_evidence_group_ids. These are
+exact observed membership; numeric first..last bounds do not imply membership.
+The combined brief uses these references and reports control/coverage limits.
+No recorder format/ABI or causal evidence interpretation was changed.
+
+3 November 2026, resource assignment overlap:
+- Compare explicit worker resource anchors at a sampled tick with another
+  worker's active native harvest timer for the same resource kind.
+- Report same-tile or touching-tile overlaps as assignments competing with an
+  active harvest. The assigned worker may still be travelling; this does not
+  claim simultaneous harvesting or prove that adjacent tiles are one native
+  resource object.
+- Export every case and exact evidence event/group references in the existing
+  full case files. This recovers overlaps that task-only summaries miss while
+  retaining the concise focused list limits.

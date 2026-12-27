@@ -1,0 +1,82 @@
+MAP AND ALLIED AI REQUESTS
+
+Shared interface: Source/AllyRequests-Protocol.h, exported native AllyRequests
+state, published by Yavaun Unbound at 0x652038. The renderer validates magic, version,
+readable memory and enabled mode. Request fields are published before serial;
+the simulation consumes each serial once and validates mode, alliance, AI
+control, request type and tile bounds again. Capacity uses idle military
+units and threats visible to the responding AI; no unseen units are disclosed
+in the menu. Selection does not transfer control of the ally.
+
+Preview: snapshots 96x96 pixels of the game-rendered minimap in its native HUD
+column before menu dimming. No hidden terrain/unit data is read to draw it.
+Flags use the current native minimap player colours. Lists scroll when over
+four allies; campaign goals retain their existing rendering path.
+
+Requests: evaluated on simulation resumption. Explore uses one idle fighter;
+Defend/Attack require a small group, increased for visible nearby threats.
+A maximum of eight units is sent. Workers, leaders, dead/contained/ineligible
+units and non-idle tasks are excluded. Request units are reserved from the
+extra Yavaun Unbound objective retargeting for 30 simulation seconds. Original
+native AI decisions can still override the suggestion. No persistent guard
+stance or human-to-human network ping system is claimed.
+
+Validation:
+18 native policy fixture checks (native movement is stubbed).
+42 menu painter/input fixture checks (font/painter calls are substitutes),
+covering supplied fog pixels, map coordinates, dropdown scrolling, pending
+request protection, absent allies and disabled/campaign mode passthrough.
+17 replay fixture checks and launcher self-tests pass after integration.
+The complete graphics DLL and launcher build successfully.
+Live in-game visual and troop-response verification remains outstanding.
+
+Recorded replay inputs do not yet include map requests. The existing replay
+checks will detect resulting observed-state disagreement rather than silently
+claim successful playback. Pending requests and unit reservations clear on
+load or new match; they are not serialized into a saved game.
+
+DROPDOWN INPUT FOLLOW-UP
+Ally dropdown opens and commits a selection on mouse-down; the matching
+mouse-up is consumed so it cannot fall through to the request buttons behind
+the popup. Mouse-up-only synthetic input remains supported. Added full click
+sequence, redraw persistence and request-recipient checks. Menu fixture now
+passes 75 checks. This change has not been verified in a live game session.
+
+CURSOR MOVEMENT FOLLOW-UP
+The open-dropdown branch consumed WM_MOUSEMOVE before the original game
+window procedure could redraw its cursor. It now consumes only mouse-button
+events, preserving native movement/cursor processing across every list row.
+80 menu fixture checks pass, including explicit movement passthrough for all
+four visible rows. The supplied video was inspected; no live-game run is
+claimed for this correction.
+
+FLAG/ICON AND SQUAD UPDATE
+The selector now paints rectangular player-colour swatches without player
+text or flagpoles. Commands use native RES.001/CA artwork: command 68
+(binoculars), command 67 (sword), with the selected-state frame highlighted.
+Defend is removed; kind 1 is rejected. Kind 0 explores, kind 2 sends military.
+Military squads are capped at six, with at least one available fighter left
+behind. Threat evaluation can decline if the required squad exceeds the cap.
+92 menu fixture checks, 20 AI policy checks and launcher self-tests pass.
+Icon frames were visually inspected from the native resource sheet. No live
+in-game visual/troop-response verification is claimed for this update.
+
+VERTICAL ACTIONS AND CANCELLATION
+The flag selector and all three action plates share a 40-pixel width.
+Binoculars (native command 68), sword (67), and cancel X (2) are stacked.
+Map side increases from 196 to 244 pixels. The community panel expands by
+nine tile rows (144 pixels) over the campaign panel and remains centred;
+campaign geometry is unchanged. Native minimap fog pixels remain the source.
+
+Cancel removes a pending request without dispatching it. Accepted requests
+publish kind 4 with x equal to the accepted serial; the simulation checks it
+against the latest accepted squad. Only that squad's still-reserved, living,
+same-owner/type/extension units with the same task and target receive Stop.
+Explicit replacement orders remove units from that cancellation list. Other
+requests and troops are unaffected. Cancellation is processed on resumption.
+Status 8 reports cancellation. No replay-input or save serialization added.
+
+Validation: 112 menu fixture checks, 29 allied-request policy checks, native
+payload and graphics DLL builds, and launcher self-test pass. Fixtures stub
+native orders/art; live in-game visual/troop-response verification remains
+outstanding. Earlier validation counts above describe historical updates.

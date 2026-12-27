@@ -1,0 +1,25 @@
+Replay Lab detailed telemetry
+=============================
+Native ABI 8 retains the 64-byte control header and event-buffer position. File format 6 adds 32-byte event kinds 17 clock/work-callback; 18 native production eligibility/assignment; 19 damage caller/raw context; 20 leader-loss state; 22 removed training timer; 23 hired-state transition; 24 leader-loss issued order. Kind 21 is reserved and rejected. Earlier file formats 2-5 remain readable with unavailable-channel notices.
+
+Production wrappers at 0x47A32C and 0x474CB4 preserve the original five register pushes and execute the original routines. Post-call observation preserves native EAX, registers and flags. Eligibility returns and queue assignments are observations, not invented acceptances. Native price routine 0x478ED0 and prerequisite routine 0x42B958 are read-only arithmetic/table queries. Worker hiring also records the native 0x42BC5C housing/affordability mask and 0x455FC4 free-Inn-interior query. Missing source-role candidate is a necessary-condition observation, not proof of reachability/idle status. Reserved funds, capacity and other uncaptured native rejection details remain unknown. Native request metadata uses 16-byte operation records.
+
+Life-cycle correlation uses the exact assigned actor, owner, sampled generation, a native training timer and the expected resulting class. Hired-state transitions distinguish visitors from recruited units. Explicit timer disappearance can corroborate interruptions; an issued Stop alone is not treated as completed cancellation. Missing samples and replaced assignments remain unconfirmed. Short work between probes can be missed.
+
+ReplayBeforeTick counts real timer/work callbacks. Heartbeat clock records contain wall time, frame clock, callback count and pause flag; they do not manufacture simulation ticks. The UI posts game-thread message 0x8358 with magic 0x4C525757 once per second while recording; the existing 0x8357 Stop path is unchanged. Resume captures a full native snapshot. Large frame/callback differences and background probe gaps are reported separately. Unresponsive windows and skipped work cannot be retrospectively reconstructed.
+
+Damage wrapper adds the original caller return address to a stack-local context and emits it next to the existing measured-HP outcome. Native WORD actor IDs are normalized before lookup. Verified caller routine ranges are categorized; a caster task alone is only an association. Raw argument registers are not assumed to be final damage. Unknown callers remain available for later disassembly. No random-number draws or extra combat calls are introduced.
+
+Leader state observations are separate from issued protection/follow orders. Preferred centre-based ally anchors are labelled as preferences; individual native follow orders contain their actual targets. Issuance does not prove acceptance or arrival. No AI/balance policy is changed by telemetry.
+
+Compare recordings generates text/HTML plus CSV metrics, explicitly warning about different builds, executable identities, starts, durations, local slots and missing telemetry. Unit type identities include transformations and are not unique hires or concurrent military counts. Owner-zero damage is separate from enemy-player damage, because waves and ambient creatures share owner zero. Comparison cannot establish causation or win-rate improvement.
+
+Tests: ReplayLabTests verifies native wrapper ABI/result preservation, read-only hashes, assignment fields, callback/clock separation, hire/timer transitions and leader states. ReplayInvestigationTests verifies format-6 validation, correlated reports, interruption/hiring evidence, known versus unknown causes, legacy compatibility and comparison output. UI layout was rendered and checked at default size. Full gameplay timing and strategic outcomes require a new recorded match; deterministic playback is still unresolved.
+
+
+Causal extension (native ABI 9 / format 7)
+See ReplayAiCausal-NOTES.txt. Existing ABI-8 channels and control offsets are
+retained. New recording arms require ABI 9; offline formats 2-6 stay readable.
+Production guards, canonical order/native result boundaries, training/worker
+probes and callback-interval bank deltas now have explicit observation contexts.
+These are passive observations, not new AI policies or a deterministic replay fix.

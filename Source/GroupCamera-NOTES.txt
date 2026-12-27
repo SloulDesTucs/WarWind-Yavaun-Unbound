@@ -1,0 +1,12 @@
+Control-group instant centring
+- Native recall still determines the original group centre.
+- Only a successful double-tap recall of groups 1-9 publishes a one-shot
+  request at 0x652058 (magic 0x47534e50), after native centring completes.
+- The renderer consumes this before interpreting native origin changes:
+  current and target camera positions match immediately, velocity is cleared,
+  and the next map frame redraws at that destination. Normal origin changes
+  keep the existing glide. Single recalls and legacy group-zero retain their
+  existing behaviour; classic rendering already jumps without interpolation.
+- Validation: 202 native group/recall/badge checks, 7 renderer snap/glide
+  checks, attack-camera regression checks, launcher self-test and 14 installed
+  payload hook checks. No full live-game camera test was performed.

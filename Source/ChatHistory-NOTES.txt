@@ -1,0 +1,7 @@
+In-game message history
+=======================
+Hooks the existing game-thread ReplayWindowEntry before its original window procedure. Native mission chat is active at byte 0x5440DA, buffer pointer 0x5424A0 == 0x544074, capacity 0x5440DB, pending submit 0x5440DC; modal 0x4B2648 must be zero. Native 0x41F00C initializes the 101-byte buffer and consumes Enter/Escape. Up/Down messages are consumed before native camera handling, only while this chat field is active.
+
+Records nonempty Enter submissions (including repeated texts), not Escape or unfinished drafts. Ten bounded 101-byte entries; recalled text is clamped to current capacity minus terminator. Down restores the draft captured before first Up. Repeats/releases are consumed without extra movement. Game-mode resets leave the history intact; process exit clears it. No disk persistence, new simulation orders or network hooks. Existing replay stop-message dispatch is retained.
+
+ChatHistoryTests exercises the real window entry with a delegated original-procedure fixture: history bounds/order, draft, repeat handling, capacity, modal/other-field exclusions and sharing across game-mode values.

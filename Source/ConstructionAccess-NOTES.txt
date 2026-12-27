@@ -1,0 +1,19 @@
+﻿Racial construction restrictions
+===============================
+Landmine action0x1004 is available without research, Obblinox-only and requires an Obblinox Engineer (unit type24); Truck task70 is also Engineer-only. Paved Road action0x4d is Eaggra-only and requires Worker type33 or Artisan type34; other races and worker types are rejected before charging. Owners1..8 use race byte0x544122+(owner-1)*257; race3 Shama cannot build facility role4 (Guild House), solid wall or bridge. Race1 Obblinox alone constructs vehicle types0Truck (Engineer only),1Barge; race0 Tha Roon alone type2Cruiser, now Architect-only (unit type14).
+War College role3 passes through its native builder and affordability checks; both native return paths clear prerequisite flags0x106 so all four races can build it from the start.
+Native menu0x4508dc: 7solidwall,11truck,12barge,13cruiser,14bridge. Menu13 is restricted to the Tha'Roon Architect; task72 is checked as well. Facility menu0x44aacc role4 handled separately.
+Native action/task70=Truck,71=Barge,72=Cruiser,73=Bridge,75=SolidWall. Task15=Tech Facility. Spell commands67..69 remain untouched. Category4 in0x436acc is Bridge; category8 is drones, deliberately unchanged.
+Construction task0x436d4c is intercepted before resource charging for queued and AI orders. Tech Facility task15 remains separate from landmine action0x1004 and is rejected for Shama'Li. GeneralAction also rejects restricted unit input; wall preview queues reject forbidden Shama solid-wall placement. Existing world objects and authored maps are unchanged. Applies equally in Annihilation, Assassinate, Convoy, Last Stand and campaign play supported by the mod.
+672 policy and native wrapper checks passed across all8player slots and4races. Wall planner91897checks, GuardPatrol30, Replay58, Heroes1425 and launcher self-test passed. No live gameplay check claimed.
+
+Cathedral correction: native 0x44AACC Obblinox role 5 status uses 0x100 for
+missing Tech Facility, 0x2 for missing Courthouse, 0x800000 for missing research,
+0x10000 for wrong builder, 0x1 for insufficient resources. Previous filtering
+of 0x100 removed the desired facility gate while retaining the actual research.
+Correct post-filter is status & ~0x800002. Native Engineer check requires type24.
+CathedralAccessTests.cpp exercises actual native code with both post-epilogue
+hooks, across eight owners, with/without Courthouse/research, Tech Facility,
+correct builder and money. No live match construction-completion test claimed.
+
+Landmine correction: 0x1004 is a menu identifier, not the native byte task. Native task74 (0x4A) calls category5/type0 creation at 0x437868. Enforce Engineer type24 / Obblinox race1 at menu6, native task and direct category5/type0 creation. LandmineAccessTests passes11312 policy and no-charge rejection checks.

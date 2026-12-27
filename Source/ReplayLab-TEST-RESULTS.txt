@@ -1,0 +1,191 @@
+﻿Replay Lab diagnostics checks - 2026-10-27
+
+PASS 49 native recorder/injection/observer fixture checks.
+Covers recording modes, injected orders, tactical-pause handling, Stop without
+advancing the frozen simulation, offline/network exclusions, category hashes,
+alliances, building/vehicle HP, neutral entities, native work timers, damage
+outcomes, ambiguous identities and mismatch pause. The actual damage wrapper
+is exercised against a substituted native body, including stack/register output.
+
+PASS 12 recording format, integrity, malformed-input and report checks.
+PASS 22 rich recording/report/heuristic/integrity checks.
+PASS Replay Lab action-button layout; rendered window inspected.
+PASS launcher self-test and native patch verification against installed WW.EXE.
+PASS offline analysis of an existing format-2 recording. Missing historical
+channels are reported; they cannot be reconstructed from an older recording.
+
+These are automated fixtures, not a full live War Wind match. Movement/damage
+fixture bodies are substitutes. Full-match determinism, all native work-site
+associations and sustained live performance remain unverified. No user game
+was loaded or interrupted for these checks. Reliable visual playback is still
+experimental. A complete recording does not itself certify successful playback.
+Reports flag observations for investigation, not proven AI mistakes. No AI
+balance or strategic policy changed in this update.
+
+Skipped-frame scheduler regression: six additional checks pass for a nonzero
+load frame, seven-tick callback steps, full-snapshot deadlines, work timers,
+frozen-frame deduplication, large jumps without fabricated history, and clock
+reset on a new recording. These are fixture checks, not a fresh live match.
+
+29 October 2026 - offline recorded tactical viewer
+------------------------------------------------
+PASS 26 viewer model checks with the latest 236,389-event recording, including
+indexed rewind/seek, generations, observed removals, hiring, full boundaries,
+economy, clock flags, verified local terrain/palette and damage pulses. The same
+checks also pass on the earlier 92,993- and 57,846-event recordings.
+PASS 12 real-record UI/transport/layout checks at default and minimum size.
+Rendered windows inspected; tests use inactive transparent tool windows and do
+not attach to or load a game. Latest sources remove the unused toolbar scrollbar.
+PASS existing 12 file-integrity,22 rich-report,16 insights and12 investigation
+checks. Launcher self-test passes. No native gameplay/AI/recording ABI changes.
+The viewer is a sampled observer map, not War Wind footage or a deterministic
+engine replay. Legacy missing positions, historical fog, full animations and
+contained-unit flags cannot be recovered. Initial terrain can differ after edits.
+Native engine playback remains experimental; its strict mismatch checks remain.
+
+29 October 2026 - offline AI analysis review
+-------------------------------------------
+PASS 24 AI-analysis checks on the latest real recording: control flags,
+production funnels, assignment replacement, generation-changing completion,
+timer interruption, object reuse, hire-state ordering, snapshot counts,
+measured damage, fresh diplomacy, high-bank qualification, initial clock reset,
+legacy/incomplete coverage, escaped output and idempotent report sections.
+The latest recording retains 57 grouped findings, including candidates and
+clock coverage; 398 qualified snapshots and known production cases agree with
+independent binary audit. The same engine checks pass on two earlier format-5
+recordings and a legacy format-2 fixture; missing channels remain unavailable.
+PASS 17 inactive AI dashboard checks: filters, clan profiles, missing values,
+damage relation separation, production matrix, callback failure recovery and
+minimum 1000x720 layout. Rendered default/minimum windows visually inspected.
+PASS 14 tactical viewer UI checks, including exact-frame inspection from an
+AI finding. Existing 12 file,22 rich-report,16 insights,12 investigation and
+26 viewer-model checks still pass (143 checks in the full managed suite).
+PASS launcher self-test, full report generation through rebuilt Replay Lab,
+and focused analysis on older recordings. No user game was opened/attached.
+Build-Launcher.ps1 compiles the dashboard into Source/Replay-Lab.exe; the main
+archive includes the tool, sources, README and changelog. No native gameplay,
+AI policy, save format or recording ABI changed. Observational conclusions
+remain qualified; these checks do not certify strategic strength or playback.
+
+29 October 2026 - study travel, training recovery and completion handoff
+--------------------------------------------------------------------
+PASS 113 AI policy/native-operation checks, including early military/caster
+facility requests, basic-worker recruitment, friendly-anchor movement and gates.
+PASS 32 study-travel checks, including mapped real native action dispatch.
+PASS 50 training-recovery/composition/reserve checks, including the real
+s1-end Garrison entrance state, paid-work protection and queued-worker reserve.
+PASS 52 native save/visibility/session dispatch checks across all shared modes,
+including original Scenario FFA/teams, pause and campaign exclusions.
+PASS 88 native recording/observer/injection checks, 47 worker recovery checks
+and 678 paid research/transform regression checks. Fixed-address fixtures
+occasionally returned 77 (address unavailable); fresh processes passed.
+PASS 34 AI-analysis checks on the latest recording: P2 caster completions 7,
+P3 warrior completions 2, P4 elite scout completion 1; P4 unstarted warriors 0.
+PASS existing 12 file,22 rich report,16 insights,12 investigation,26 viewer
+model,14 viewer UI and17 AI dashboard checks (153 managed checks total).
+PASS rebuilt launcher self-test and full report generation on the preserved
+recording. Native payload rebuilt with updated source before launcher build.
+Manual Guide updated to 91 pages; contents and AI page82 rendered and visually
+inspected. Standalone and bundled PDFs match. Archive entries CRC-verified.
+No live game was attached/restarted and no user save was edited. Mapped-native
+fixtures substitute path/render callbacks; repeated recovery under real crowding
+and stronger strategic outcomes require a fresh match recording. Recording
+format/ABI and original deterministic engine-playback limits remain unchanged.
+
+29 October 2026 - training journeys, friendly targets and spell order review
+--------------------------------------------------------------------------
+PASS 30 incident/spell tests on the latest match; exact matched own-facility
+HP losses: P2 Shaman 279+104, P3 Druids27+252. Unmatched Artisan area/object
+loss stays cause-unconfirmed; identity, human/visitor, stale diplomacy,
+intervening orders, partial files and uncertain cast attribution are covered.
+PASS 27 training journey tests: latest83journeys/66correlatedcompletions,
+P4 warriors217/221 remain assigned without timers, and delayed Shaman/Squire/
+Ranger completions are retained. Tests cover interruption, new timers,
+reassignment, full boundaries, identity reuse, clock gaps and legacy channels.
+PASS 31 AI dashboard checks at1220x850 and1000x720 with rendered visual QA:
+seven tabs, clan/type/state filters, evidence limits and inspection callbacks.
+Learning parameter125 is not treated as an object. Later-discovered sites and
+unknown generations do not invent earlier inspection identities.
+PASS 27 viewer model and16viewer UI checks, including reused-actor rejection,
+known-target fallback and initial clock-probe reset. Existing12file,22rich
+report,16insights,12investigation and34AI-analysis checks pass. Full current
+managed suite:227checks. Earlier format6 and5 diagnostic checks also pass;
+format2 full focused CLI analysis succeeds with unavailable channels explicit.
+PASS rebuilt Replay Lab full report generation and CSV row/column integrity:
+8incident rows,98spell-order rows,83trainingjourney rows for the latest match.
+Friendly-target findings are prioritized without hiding coverage/candidates.
+Main launcher and native payload hashes remain unchanged; no game attach,
+restart, native hooks, schema or gameplay/AI changes. Main archive updated and
+CRC-verified. Native deterministic playback limitations remain unchanged.
+
+29 October 2026 - passive causal recorder for AI investigation
+-----------------------------------------------------------
+PASS 100 integrated native recorder checks, including ABI 9, true callback
+cadence, tactical-pause order provenance, frozen Stop/final probes, exact
+training arguments, raw invalid path-pointer presence, bank NET changes,
+zero-based ordinals and full mapped-native-memory preservation.
+PASS 69 work/resource/training probes, including the real ending save,
+separate context families for training workers, 24-actor round-robin limits,
+raw native sentinel/timer preservation, Guard/Patrol anchor invalidation and
+same-identity recycled actor generations receiving fresh recovery evidence.
+PASS 38 gate fixtures, 47 worker-recovery fixtures and 113 common-AI fixtures.
+Only observer calls were added to gameplay policy/recovery branches.
+PASS 21 new format/schema checks with two native event streams through the
+full managed file parser: actual recorder context/payload joins remain exact,
+Guard/Patrol local actions are accepted and unknown commands stay rejected.
+PASS 73 causal report fixtures (74 with an additional real format-7 input):
+unknown/orphan/partial/malformed/legacy evidence, callback thresholds,
+replacement orders/tasks, generations, stale resource awareness, raw cargo,
+invalid timers, unattributed NET banks, typed CSVs and escaped JSON/HTML.
+PASS existing managed checks: 12 file,22 rich report,16 insights,
+12 investigation,27 viewer model,34 AI analysis,30 incident/spell,
+27 training journey,16 viewer UI and31 analysis UI. Real format-6 match used.
+PASS rebuilt main launcher self-test / native patch verification. Full CLI
+reports pass for format7 native recorder output, actual format6 match and
+legacy format2. Generated CSV column counts and JSON structure validated.
+PASS final main archive byte comparison and full CRC verification.
+
+This update changes recording/report evidence, not AI policy or game balance.
+The new channels require a fresh game started by the updated launcher and a
+new recording. Earlier recordings stay readable but cannot gain missing data.
+No live user match was attached to, resumed, loaded, restarted or modified.
+Fixtures do not establish sustained live performance, strategic improvement,
+complete native rejection coverage or deterministic full-match playback.
+
+29 October AI policy follow-up
+-----------------------------
+Native recorder98checks stillpass with the rebuilt AI payload. New gameplay
+policies do not change replay ABI9 or event format7. The launcher build identity
+changes normally; old recordings retain their original policy and remain
+available for offline analysis. See AiMatchImprovements-TEST-RESULTS.txt for
+native assignment, mode, spell, strategy and Manual Guide checks.
+
+29 October 2026 - exhaustive AI cases and combined investigation brief
+---------------------------------------------------------------------
+PASS 300 managed regression checks across file integrity, reports, legacy
+compatibility, viewer model, AI review, incidents, training journeys, causal
+schema, causal reports and the new investigation brief. The final brief suite
+includes27checks with the latest real recording. Report code remains .NET4.
+PASS rebuilt launcher/Replay Lab compilation and PowerShell build-script parse.
+
+End-to-end --ai-review on a preserved copy of the latest format7 recording:
+-166generated causal cases are exported (80focused;86omitted only from text).
+-12428primary event/group references independently resolve to raw observations.
+-All202ranked brief items retain unique stable IDs;24appear in focused text.
+-21local/human source case rows are excluded from AI triage;unknown control is
+ not silently classified as AI. Same-tick control timing uses serialized order.
+-P2elite-caster dossier preserves25eligible,34rejected,0assigned and5824no-actor
+ observations alongside sampled bank context. Counts are not paid failures or
+ a conversion percentage, and bank samples are not linked to every rejection.
+-Non-training operation outcomes are explicitly untracked/null, not zero.
+-Full recording SHA256 matches input bytes. Repeated generation produces
+ identical JSON/text and replaces marked sections without duplication.
+PASS legacy format2 analysis:missing channels remain unavailable and no AI
+ blame is inferred. Focused fixtures cover incomplete tails, identity/operation
+ joins, later training outcomes, case collisions, escaping and exact references.
+
+No running game was attached, loaded or restarted. No user save or original
+recording was modified. The update changes managed reports and their exports;
+recording bytes/ABI, gameplay policies and engine playback are unchanged.
+The brief ranks investigations;it does not prove strategic causality or complete
+observation coverage. Source reports retain their interpretation limits.

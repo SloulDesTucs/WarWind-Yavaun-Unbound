@@ -1,0 +1,20 @@
+﻿Insight clan research
+=====================
+A Guru's first Insight study at a Temple costs 1250 R and is a one-time clan research, not a castable spell for the Guru. Completion of the native study action (known bit 4) marks that clan researched and immediately clears the Guru's cast bit. Other eligible Shama'Li non-workers can then learn it at a Temple for 100 R each. A Herdmaster learns automatically in the field after clan unlock, for the same 100 R fee, without entering a building. Each caster uses 20 mana for one random missing self body upgrade; the Guru cannot cast Insight. Research no longer grants unrelated clan technologies.
+
+Enhanced UI auto-cast uses self-only mode 1 for Insight. Right-click toggles it directly, with no target-choice popup. The normal body-upgrade and mana checks still apply.
+
+InsightResearchSave-Source.h appends a checksummed native-style block with magic 0x49525757. Old saves without the record require research; previously learned Guru Insight is cleared on migration to avoid treating it as proof of payment. Other races/spells retain their prices.
+
+202 native Insight checks; research file round-trip/corruption tests in ReplayLabTests.cpp. No live-game test claimed.
+
+Single-cast correction: native metadata marks Insight as immediate, so the
+spell dispatcher bypasses its usual effect-return cleanup. InsightFinish
+uses native idle order 0x42B344 when task 67 is active, clears its target
+and native casting flags, and returns zero. Tests run the real dispatcher
+with 100 mana over ten simulated order steps: 20 mana, one upgrade, idle.
+The final upgrade clears known bit 4; InsightTick also hides exhausted
+Insight on loaded units. Learning excludes fully upgraded units. Clan
+research remains in its separate saved mask; other learned spells survive.
+
+30 October 2026: Insight is native Guru/Temple technology research, bit0x8000, costing1250R. Research is offered before Elemental (bit0x4000,1500R). Completion is native task19, not spell learning. Individual learning uses normal spell fee after the unlock, including Guru. Existing learned spells and prior paid mod unlocks are retained. Native bit0x8000 is the retired Shama vehicle research slot; those vehicle construction options are unavailable to Shama clans. 705 native research/learning regressions passed.

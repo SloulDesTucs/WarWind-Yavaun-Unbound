@@ -1,0 +1,5 @@
+Hero Bio-Upgrade correction
+==========================
+The native 0x450EA4 helper rejected role 12 at 0x450EB9. Tywald also has an explicit role-12 override at 0x450F85. The replacement permits role-12 heroes for non-Shama'Li clans, then resumes at 0x450EBF. Native facility, research, existing-upgrade and price checks remain. Ordinary roles, mercenary exclusion, creatures and Shama'Li progression retain native results.
+
+Removed the earlier unrelated generic training-menu and spell-learning hooks. HeroBioUpgradeTests.cpp passes 56 cases against the native eligibility helper. Live paused Tywald check: Bio-Upgrade appears and opens Strength/Speed upgrade choices, including Strength Upgrade 150R. Completion/payment was not tested.

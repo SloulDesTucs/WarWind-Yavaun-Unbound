@@ -1,0 +1,37 @@
+Attack location alerts
+======================
+Requires the display add-on. Works with Enhanced UI enabled or disabled and
+with either hotkey scheme. It does not require Modern Graphics effects on.
+
+The original building/unit/vehicle offscreen attack sound calls at 0x45b3e0,
+0x45b788 and 0x45b8f9 are verified and wrapped. The attacked Thing pointer is
+in ecx. The wrapper preserves incoming registers/flags and tail-calls original
+0x4111f8, preserving original sound arguments and return. No extra sound is
+played and native warning throttling is unchanged.
+
+Only local-owned attacked objects outside the actual camera viewport are
+recorded. No attacker location or concealed enemy data is read. Up to eight
+location pulses last 3000 milliseconds; repeated notifications at the same
+tile refresh that pulse. Markers are clipped to the minimap, pulsing between
+3 and 5 pixels with a bright core. Enhanced Compose adds them after HUD copy;
+classic frames draw before the cursor and mark the minimap dirty for cleanup.
+
+Jump to latest attack uses original-key slot F5 (116), configurable through
+the normal launcher permutation and clear/swapping rules. It works with both
+control schemes, consumes key repeat without additional jumps, and avoids
+chat, menus, modal dialogs and save/load. The latest location remains available
+after its visible pulse expires. Enhanced mode uses CameraJumpTo; classic
+mode updates both native scroll origins, clamps and redraws. Alerts clear on
+camera reset, main menu/briefing/end screens and simulation-frame rollback.
+No save, replay, AI or unit-order format is changed.
+
+Validation: test-dsound builds with CMDPAUSE_TEST and exposes fixture helpers
+only in that test build. Tests/AttackAlertTests.cs exercises original/enhanced
+minimap placement, expiry, clipping, nonlocal/onscreen filtering, camera
+centering, remapping, chat/dialog bypass and rollback. 56 checks pass.
+Tests/AttackSoundHookTests.cpp executes all three patched native call sites
+against a substitute sound routine; original arguments/return and record
+location pass 16 checks. Fixture DLL/memory setup lives in work/attack-alerts,
+is not shipped, and never attaches to the user's running game.
+Launcher self-test and archive CRC checks pass. Full live-game validation
+of the new warning display is still pending.

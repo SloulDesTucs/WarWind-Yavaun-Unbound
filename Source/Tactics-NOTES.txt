@@ -1,0 +1,26 @@
+Guard / Patrol implementation
+Native hotkey path: WallInput first calls TacticsInput; keys are already translated by the existing
+0x650200 screen-dispatch hook (do not translate twice). Virtual actions 113/114 default to F2/F3. No command mask is changed.
+Selection follows native Thing +0x45 links. Orders apply only to own living,
+world-present category-2 units, preserving race/class requirements for combat.
+Target mode at 0x652064 is display-only shared state. Shape renderer detours
+DrawCursor 0x413e30 only inside Enhanced map view, uses the actual back surface
+and palette colours, and falls back to native drawing outside targeting.
+Plans are indexed by validated unit extension, and target category/type/ext/
+alliance are revalidated. Guard gives moving targets priority, with a short
+movement grace interval; otherwise it finds visible enemy-clan units in sight.
+Patrol records both endpoints and the current leg and resumes it after combat.
+Native movement/action 1, attack-with-target and Stop 0x59 remain responsible
+for pathfinding, attack permission and actual damage. Automation never crosses
+unreachable terrain or invents attacks a unit cannot perform.
+Manual task orders clear plans; old gathering/vehicle/wall automation is
+cancelled before assignment, and worker recovery respects active plans.
+Framed checked WWTG version-1 records persist plans alongside native saves;
+older saves simply have no plans. Tactical pause freezes policy execution.
+Replay actions 0xb0/0xb1 identify assignment; native orders are recorded as
+local input. Playback does not run the autonomous policy a second time.
+Validation: 27 policy/input checks, 58 replay/save fixture checks, 35 worker
+recovery checks, 1425 hero regressions, 3 cursor geometry checks, launcher
+self-test and release builds pass. Full live-match validation is still needed.
+
+Guard crash follow-up: 0x0066b263 matched Thing(target)[24] after native FindThingAtScreenPos. Its result is AX, not a clean EAX. Decode U16 and reject IDs >=2048 before reading Thing. Regression fixtures cover dirty high bits, invalid low bits and ground. Guard cursor 17x17, Patrol 22x17; Guard hotspot (8,8). Automated fixtures and launcher self-test pass; live gameplay not retested in this correction.

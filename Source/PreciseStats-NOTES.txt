@@ -1,0 +1,25 @@
+Precise unit stats
+==================
+Launcher UI setting: UI/PreciseStats in graphics.ini, default 1. The option
+is independent of the optional display add-on and Enhanced UI preference.
+The launcher publishes it at 0x65205C on launch and refreshes it while the
+mission is visible. Cancel restores the checkbox to its opened state.
+
+Call sites 0x41741A, 0x41745F, 0x41749E and 0x417592 are replaced by native
+register-preserving wrappers. With the option off, they invoke the original
+resource printer and original resource ID. With it on, they print a short
+string at the existing native text position, using the same font pipeline.
+Both classic and Enhanced UI therefore use the existing stats layout.
+
+Values: ordinary damage triplets (minimum exclusive, maximum inclusive,
+plus constant), Strength +5, carried ranged-damage item +7 and live combat
+states +10/+6; live armor plus carried armor +2, without the vanilla rating
+label's cap. Vehicle definitions use their own layout. Stealth retains its
+name and includes level 0-4. HP and special descriptions are retained. Armor and its value share one line. Live movement rating is shown directly below Armor on one line; numeric ranged attacks append current range, including PVQ +4 when base range exceeds one.
+Displayed damage is before target-specific hit, mitigation and demolition
+rules, not a promise of final damage against every target. Computation is
+read-only and never draws random numbers or changes combat state.
+
+PreciseStatsTests.cpp covers all 71 unit definitions, six vehicle types,
+live bonus combinations, native draw wrappers, the vanilla fallback and
+selection bounds. Invalid selections retain the original text path.

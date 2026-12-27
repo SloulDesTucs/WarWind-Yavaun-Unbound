@@ -1,0 +1,10 @@
+using System;using System.IO;using System.Linq;using System.Drawing;using WarWindMaps;
+class ShapeFormationTests{
+ static int checks,maps;static void Check(bool v,string text){checks++;if(!v)throw new Exception(text);}
+ static int Main(string[]args){try{Check(new Settings().Players==8,"eight-player default");foreach(int mode in new[]{128,256})foreach(int size in new[]{96,144,192})foreach(int players in new[]{2,8}){
+ var s=new Settings{Seed="shape-check",WaterFormations=mode,Size=size,Players=players,SymmetryMode=1,Natural=false,Corners=true};var r=Generator.Make(args[0],s);Check(Math.Abs(r.Coverage-85)<.6,"land coverage "+mode+"/"+size+"/"+players);Check(r.Starts.Length==players,"start count");foreach(var start in r.Starts)Check(r.Land[start.Y/2*96+start.X/2],"dry camp");foreach(int cell in Enumerable.Range(0,9216))Check(Generator.Orbit(cell,s).All(t=>r.Land[t]==r.Land[cell]),"quarter-turn symmetry");
+ Generator.Export(r,Path.Combine(args[1],"export-"+mode+"-"+size+"-"+players));
+ if(size==192&&players==8){if(mode==128){Check(!r.Land[47*96+47],"quatrefoil connected water centre");Check(!r.Land[20*96+47]&&!r.Land[47*96+20],"quatrefoil lobes");Check(r.Land[28*96+28],"quatrefoil inset between lobes");}else{Check(r.Land[47*96+47],"ring dry centre");Check(!r.Land[22*96+47]&&!r.Land[47*96+22],"ring water around centre");}var restored=MapCode.Decode(MapCode.Encode(r),args[0]);Check(restored.Land.SequenceEqual(r.Land)&&restored.Settings.WaterFormations==mode,"map code roundtrip");using(var image=new Bitmap(384,384))using(var g=Graphics.FromImage(image)){g.Clear(Color.Gray);for(int y=0;y<96;y++)for(int x=0;x<96;x++)g.FillRectangle(r.Land[y*96+x]?Brushes.Tan:Brushes.MidnightBlue,x*4,y*4,4,4);image.Save(Path.Combine(args[1],"shape-"+mode+".png"));}}
+ Console.WriteLine("PASS shape "+mode+" size "+size+" players "+players+" coverage "+r.Coverage.ToString("F2"));maps++;
+ }Console.WriteLine("PASS "+checks+" checks across "+maps+" shape maps.");return 0;}catch(Exception e){Console.WriteLine(e);return 1;}}
+}

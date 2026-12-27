@@ -1,0 +1,308 @@
+PATCH NOTES - Version 0.8d
+-----------------------
+- Updated the launcher to fit smaller screens. The window can now be resized and shows scrollbars when needed, so the Save & Play button stays accessible.
+
+
+PATCH NOTES - Version 0.8c
+-----------------------
+- FIXED heroes portrait bug in campaign.
+- Added an ''in-game clock'' option on the launcher.
+- Units fresh of training will move on their own when another unit try to enter the building.
+- Units sent to training will remember their task even if they had to wait.
+
+
+PATCH NOTES - Version 0.8b
+-----------------------
+- Fix an issue that could prevent Squires, Knights, Defenders, and Templars from attacking adjacent enemies in melee after their ranged attacks were removed.
+
+
+PATCH NOTES - Version 0.8a
+-----------------------
+- Add a new hotkey to toggle on/off group numbers (default F4).
+- Add a new hotkey to toggle on/off Grid-based hotkey reminders in the HUD (default F5).
+
+
+PATCH NOTES - Version 1.14 >>> CmdPause becomes Yavaun Unbound v.08 !
+-----------------------
+
+=== Fix
+- Dragging a selection rectangle over nothing now keeps the previous selection.
+
+
+=== Features
+ a |----- Display
+ b |----- Controls
+ c |----- AI & Pathfinding improvements
+ d |----- Mechanics
+ e |----- Multiplayer
+ f |----- Extras
+
+
+ a |----- Display
+- Precise unit stats appear in the HUD.
+- Show completed trainings and buildings in the top-left corner of the screen.
+- Toggle an in-game clock in the top-right corner.
+- Display research costs.
+- Display spell mana costs and effects.
+- Display control-group numbers on units.
+- Show an upward-filling recruitment progress bar beside Inns; it uses the shared recruitment-check timer and pauses during tactical pause.
+- Show a progress bar for training and research.
+- Show three-second glowing minimap markers for off-screen attack alerts affecting the player.
+- Add an interactive map to the in-game menu during multiplayer maps.
+- Integrate 63 HD videos into the main package through the existing display add-on.
+
+ b |----- Controls
+- Auto-cast selected spells, sometimes with target choices, by right-clicking a spell in the HUD.
+- Add Guard and Patrol actions with customizable hotkeys. Guard can target units, buildings, or ground.
+- Double-tapping a control-group hotkey snaps the camera immediately to the group’s native center.
+- A single click on a leader or hero portrait selects it; a double-click centers the camera on it.
+- Right-click the minimap to center the camera immediately on that location.
+- Drag and drop to build walls and roads, including diagonal walls.
+- Add a Quit button to the in-game menu.
+- Jump the camera to the latest attack.
+
+ c |----- AI & Pathfinding improvements
+- Greatly improve multiplayer-map AI; campaign AI remains unchanged.
+- Improve AI worker resource gathering, including node selection and pathfinding.
+- Replay Lab supports development analysis of AI behavior and improvements.
+
+ d |----- Mechanics
+- Allow heroes to be selected for follow-up campaign missions.
+- Allow heroes to upgrade body parts like other units.
+
+ e |----- Multiplayer
+- Add a new multiplayer-map setup UI for map selection, player count, colors, teams, and related options.
+- Combine Free For All and Us vs. Them into a customizable Scenario mode with player count, teams, colors, and other settings.
+- Add a map generator for Skirmish maps and experimental Convoy and Last Stand maps.
+- Bundle maps created with the map generator.
+
+ f |----- Extras
+- Include a manual covering units, stats, spells, and changes made by the mod.
+- Include a Replay Lab, mainly used and developed to analyze AI and enhance it.
+
+
+=== Balance changes:
+- Set Crystal Shard deliveries to 450 resources.
+- Building speed x4.
+- Simplified researchs.
+- Added 15hp to all heroes.
+- All units now have health regeneration rating of 0.15.
+- All Obblinox units have health regeneration rating of 1.5.
+- Forest movement penalty is now 2 points for normally affected units. Eaggra remain immune except Grenadiers.
+- Made all mercenary units more special:
+- Cavalier becomes Herdmaster, its stats are aligned with these of Boncas, minus 1 speed. Can tame boncas with a specific spell.
+- Biker death explosion now deals damage.
+- Roder has its speed aligned with cruiser and can now move onto water, its death explosion also deal damage but less than Biker.
+- Shama'Li upgrade their body parts through the ''Insight'' spell researched in a temple by a Guru.
+- Removed the ranged attacks of Defender, Templar, Squire, Knight.
+- Increased dodge of Defender (+15%), Templar (+20%), Rogue (+10%), and Assassin (+10%).
+- Increased accuracy of Ranger (+10%), Rogue (+20%), and Assassin (+25%).
+- Decreased Defender and Templar recovery tick by 5.
+- Landmines and Trucks become restricted to Obblinox Engineers. Other races and worker types cannot build them.
+- Cruisers become restricted to Tha'Roon.
+- Offensive walls become Forcefields (stronger than walls, allow friendly units to pass them) and are Tha'Roon restricted.
+- Eaggra Druids begin with Regenerative Touch already learnt; its healing pulse rate is tripled without changing duration.
+- Obblinox Sorceror begin with Fiery Bolt already learnt; fiery bolt area of effect increased from 5x5 to 7x7.
+- Tha'Roon Psychic and Minister begin with Mental Blast and Fear already learnt.
+- Decreased the movement speed of all War Machines by 2.
+
+
+
+PATCH NOTES - Version 1.13
+-----------------------
+- Remove X's and Ohhh's from the available maps.
+- Return preview data through the Windows dialog result slot so Enhanced UI receives and displays generated and original map previews.
+- Preserve local setup authority when switching map tabs so map selection and mode controls remain usable.
+- Toggle mode checkboxes explicitly in Enhanced UI, retry failed previews, and resolve map paths from the game folder.
+- Move the setup preview border clear of the Team heading.
+- Show Population limit: current/capacity in the HUD strip below the portrait bar and above the minimap in the widescreen UI, using the game's live population and race-specific housing capacity.
+- Show cursor-following area previews for aoe spells.
+- Vastly improve units pathfinding:
+Find detours around rivers, terrain obstacles, and other barriers.
+Recalculate their route when other units block their movement.
+Choose a nearby reachable destination when another unit has already reserved the clicked spot.
+- Let idle friendly units step aside when they block a moving unit, then return to their original positions once it has passed. New orders cancel the return, and units with active tasks stay in place.
+- Extend military-first drag selection to ignore specialist workers as well as ordinary workers when military units are inside the selection box.
+- Prioritize drag selection in this order: military units, ordinary and specialist workers, then vehicles. Keep only the highest-priority unit category inside the drag box.
+- Add an idle specialist-worker button for Architects, Engineers, Artisans, and Designers, with its own portrait, count, selection cycling, and camera centering.
+- Add a portrait bar with the clan leader first, followed by other heroes, idle workers, and idle specialist workers.
+- Restore the saved camera position when loading a game in widescreen mode, instead of retaining the previous view.
+- Clear the current unit selection when loading a save, so the game resumes with no units selected.
+- Refresh harvested terrain across the full widescreen view so depleted crystal nodes disappear promptly instead of lingering until the camera moves.
+- Keep Stop available for mixed busy and idle unit groups; the existing Stop action and assigned hotkey stop every selected unit.
+- Show assigned keyboard shortcuts in hover text for the native right-click action bar in widescreen mode, including custom bindings, submenus, and cleared hotkeys.
+- Share vision between mutually allied players in offline scenarios and campaigns, including units, buildings, vehicles, and vision spells, while preserving concealment and mine-detection rules.
+- Show the currently assigned keyboard shortcut in widescreen command-button hover text, including custom launcher bindings.
+- List the Stop hotkey clearly as Stop in the launcher (S by default); it can be reassigned or cleared.
+- Rename the launcher action ''Type'' to ''Open Chat''.
+- Add a Clear button beside launcher hotkey bindings. Cleared actions remain unassigned after saving, their keys can be reused, and widescreen hover hints omit removed shortcuts.
+- Order launcher hotkeys with Tactical pause, camera movement, and Stop first, other actions alphabetically, and Alt, Ctrl, and Shift modifiers grouped together at the end.
+- Keep Inn first, immediately followed by its four recruiting hotkeys, in the alphabetical action list.
+
+BALANCE CHANGES:
+- Allow workers to use trucks and cruisers to gather resources (trucks can store resources, cruisers cannot).
+- Increase truck capacity from four to five slots which can accept both units and resources.
+- Reduce Cruiser capacity from four occupants to three.
+
+
+PATCH NOTES - Version 1.12
+-----------------------
+- Remove X's and Ohhh's from the available maps.
+- Return preview data through the Windows dialog result slot so Enhanced UI receives and displays generated and original map previews.
+- Preserve local setup authority when switching map tabs so map selection and mode controls remain usable.
+- Toggle mode checkboxes explicitly in Enhanced UI, retry failed previews, and resolve map paths from the game folder.
+- Move the setup preview border clear of the Team heading.
+- Improve worker units gathering selection paths and AI.
+- Fix savegame names appearing over confirmation windows.
+- Keep hidden mines invisible during tactical pause, including outside the player's vision.
+- Prevent deleted savegames from reappearing after restarting the game, while keeping Steam Cloud enabled.
+- Show the correct hero portraits when heroes are selected alongside other units.
+- Queue spells issued during tactical pause so they take effect only after the game is unpaused.
+- Show heroes first in the selection portraits, followed by other units grouped alphabetically by unit type.
+
+
+PATCH NOTES - Version 1.11
+-----------------------
+- Remove X's and Ohhh's from the available maps.
+- Return preview data through the Windows dialog result slot so Enhanced UI receives and displays generated and original map previews.
+- Preserve local setup authority when switching map tabs so map selection and mode controls remain usable.
+- Toggle mode checkboxes explicitly in Enhanced UI, retry failed previews, and resolve map paths from the game folder.
+- Move the setup preview border clear of the Team heading.
+Fix Idle Workers button wrong behaviour which also selected workers at the inns not yet hired.
+Add a new feature: Drag and drop priorise military units over workers.
+
+
+PATCH NOTES - Version 1.10
+-----------------------
+- Remove X's and Ohhh's from the available maps.
+- Return preview data through the Windows dialog result slot so Enhanced UI receives and displays generated and original map previews.
+- Preserve local setup authority when switching map tabs so map selection and mode controls remain usable.
+- Toggle mode checkboxes explicitly in Enhanced UI, retry failed previews, and resolve map paths from the game folder.
+- Move the setup preview border clear of the Team heading.
+Massive update which integrates a lot of the Artificial Remaster features with some tweaks and additions, full feature list:
+- Restore skirmish/scenarios functionality (multiplayer is still not available).
+Fix the skirmish/scenarios window to pop up in the middle of the screen.
+- Add a tool to remap all hotkeys.
+- Include a tactical pause to issue commands while paused.
+- Show & Select inactive workers (when New UI enabled).
+- Ingame Save/Load: Save and load games without returning to the desktop.
+- Save/load UI manages both campaign and scenario save files.
+- Save/Load UI allow to create folders.
+- Double click on a unit to select all units of the same type.
+- Use CTRL+1-9 to name groups, which can then be selected using 1-9.
+(CTRL can be renamed to any other key).
+- Health Bars for units.
+- Optional Display Add-on:
+-- Improved in-game graphics that adds soft shadows, contact shading,
+fire and magic lighting, animated water, and smoother fog of war.
+F7 to toggle the effects on or off.
+-- New (Widescreen) UI (1280 Ãƒâ€” 720).
+
+
+PATCH NOTES - Version 1.01
+-----------------------
+- Remove X's and Ohhh's from the available maps.
+- Return preview data through the Windows dialog result slot so Enhanced UI receives and displays generated and original map previews.
+- Preserve local setup authority when switching map tabs so map selection and mode controls remain usable.
+- Toggle mode checkboxes explicitly in Enhanced UI, retry failed previews, and resolve map paths from the game folder.
+- Move the setup preview border clear of the Team heading.
+- Fixed a crash to desktop when using the spell Seer while the game was paused.
+
+
+
+
+
+
+
+
+Shama'Li AI: Shamans prioritize Healing, Seer, then researched Personal Vision Quest; assault Shamans require all three spells.
+
+Obblinox units and racial heroes are immune to Fiery Bolt and Biker death explosion damage. Rover explosions remain unchanged.
+
+AI review, 31 October evening: spell study chooses the nearest reachable owned Temple; native research affordability replaces the helper's extra 1500R threshold. Gurus require Healing, Seer and PVQ for helper assaults, like Shamans. AI reports now include Healing and complete assault-trio readiness.
+
+General AI: nearby base attackers retain productive combat, search reachable attack positions within 14 tiles, prefer production buildings over distant workers, and reconsider building attacks with no HP progress after 20 seconds. Idle actors with stale targets receive fresh orders. Applies through shared AI across all supported modes.
+
+Replay Lab AI analysis: added enemy-base assault episodes, sampled activity,
+order provenance, target switching, damage received/dealt and lethal outcomes
+for every recorded computer player. New format-8 recordings carry bounded
+per-actor visibility/detection/reachability probes near enemy buildings. Legacy
+recordings retain explicitly limited proximity analysis. Unit identity and hired
+status gates prevent Inn visitors from being treated as assault troops. Added
+format compatibility and synthetic evidence tests; reanalysed latest recording.
+
+Hero Bio-Upgrade action-bar fix: corrected the actual native command-mask gate
+at 0x0044D35A. Earlier eligibility work targeted spell learning, not this gate.
+Non-Shama'Li heroes now receive the Bio-Upgrade command when its native facility
+requirement is met. Ordinary unit exclusions and Shama'Li progression remain.
+Validated with 100 mapped native action-builder checks; no live completion test
+is claimed for this correction.
+
+Cathedral construction correction: the Obblinox Cathedral now requires only
+an Engineer and a completed Tech Facility, plus its normal resource price.
+Fixed the native requirement mask: remove research 0x800000 and Courthouse
+0x2, retain Tech Facility 0x100, Engineer 0x10000 and affordability checks.
+Passed 129 mapped-native eligibility checks across all eight player slots.
+1 November 2026, Tha'Roon starting access and Cruiser construction:
+- Begin Tha'Roon clans with Cruiser, Mind Blast and Fear research completed.
+- Ministers and Psychics start with Mind Blast and Fear learned; newly created
+  units of these types receive the same access.
+- Restrict Cruiser construction to Tha'Roon Architects while preserving native
+  University, Truck and Barge requirements.
+- A single click on the leader or hero portrait selects it; a second click on
+  the same portrait within the double-click interval centers the camera.
+- Update the Unit Manual with the starting research, spell access and builder rule.
+
+
+2 November 2026, Rover amphibious movement correction:
+- Correct Rover route checks to use the native amphibious terrain class, allowing land-to-water pathfinding while retaining ordinary unit collision handling.
+
+2 November 2026, Rover route follow-up:
+- Keep Rover water routes in the custom pathfinder even when the route is unobstructed; the native fast path uses a land-only map. Verified in a live match by moving a Rover from shore to open water beside a stationary Cruiser.
+
+2 November 2026, worker research descriptions:
+- Update worker and specialist research help across all four races to reflect racial construction access, starting Cruiser technology and Shama'Li Insight body upgrades.
+
+2 November 2026, worker research descriptions:
+- Update worker and specialist research help across all four races to reflect racial construction access and Shama'Li Insight body upgrades.
+
+2 November 2026, spell information in the action panel:
+- Expand each spell action description with its mana cost, effect, damage or healing values, and affected area when applicable.
+- Use current Yavaun Unbound values for Healing, Insight and Tame Bonca, and preserve the native action and hotkey handling.
+
+
+2 November 2026, spell tooltip layout:
+- Put each spell name on its own line, with its mana cost immediately below it.
+
+2 November 2026, multiplayer start markers:
+- Show numbered player start positions as outlined circles on the multiplayer map preview.
+- Keep left/right-click number cycling and prevent launch when a player number is missing or duplicated.
+
+
+2 November 2026, multiplayer preview correction:
+- Draw numbered circular start markers in the desktop multiplayer preview and let left/right-click cycle their assignments.
+- Validate all player start numbers before starting a match; reject missing, duplicate or mismatched assignments.
+
+
+2 November 2026, launcher first-frame follow-up:
+- Finish hotkey table layout before showing the launcher, remove deferred table resizing, and repaint controls immediately on opening.
+
+2 November 2026, launcher background coverage:
+- Paint the launcher background beneath child-control areas so desktop pixels are not left in those areas while controls initialize.
+
+2 November 2026, AI recording review:
+- Let AI spell students consider another eligible priority when the first missing spell cannot currently be learned.
+- Limit the near-end sighting warning to that final sighting, preserving earlier opportunities for analysis.
+
+2 November 2026, worker resource claims:
+- Check duplicate AI gathering claims before accepting an active harvest timer; use stable worker priority for same-clan conflicts, preserving carried-load delivery.
+
+3 November 2026, Tha'Roon research readiness:
+- Request the University earlier when a Tha'Roon clan has an Inn, at least three workers and no caster study site, supporting its Clairvoyance-first plan.
+- Keep native construction costs and prerequisites in force.
+
+3 November 2026, AI worker resource management and reports:
+- Treat immediately neighboring harvest tiles as one claimed resource patch so workers spread across distinct deposits instead of overlapping assignments.
+- Keep an AI worker's resource claim while it is returning a carried load, so another worker is not assigned to the same patch mid-delivery.
+- Give truly idle, hired basic AI gatherers a visible nearby work target after four seconds, while preserving specialist construction, cargo, queued movement and damage safeguards.
+- Add replay findings for explicit resource assignments overlapping an active harvest timer and for assignments far from the nearest Courthouse, with evidence limits stated.

@@ -1,0 +1,30 @@
+Shama'Li Elemental research
+==========================
+- RacialResearchEntry wraps 0x4500B0, preserving native output registers. Guru
+  (role 10) at Temple (definition 23) receives research bit 0x4000 only when
+  missing. Native 0x450758 completion calls the same availability function,
+  then 0x4506A0 grants the bit. Existing saves persist it in the native clan.
+- Native call site 0x48C0EF routes the payment through RacialResearchPriceEntry.
+  Only a hired living Shama'Li Guru at Temple pays the replacement 1500R fee.
+  Other research keeps native charges. The fee equals the Shama'Li Guild House
+  fee at 0x4B61BC; old Shama'Li Insight had no separate ordinary Cruiser research
+  purchase, so this is the chosen former technology-facility fee comparison.
+- Research still uses Temple's ordinary timer and influence checks. Payment
+  alone does not grant the unlock; interrupted work follows native rules.
+  Completed research and another active Guru Elemental research prevent a charge.
+- ResearchCostText labels Guru/Temple context Elemental and displays 1500R.
+  Native completion resource 0x800002E6 is Elemental research completed.
+- ElementalTransformEntry wraps 0x4513BC for Guru only. It requires correct clan,
+  hired living Guru, Temple, bit 0x4000 and all five body upgrades. Other racial
+  transformations retain their native eligibility. Elemental definition dependency
+  mask 0x4B4514 changes from 0x4010 to 0x40 (Temple).
+- Grand Master research U16 at 0x4B4232 and Templar at 0x4B4272 become zero.
+  Basic Defender at 0x4B4252 remains zero. Disciple already had zero research.
+  Outpost already had no research gate; its Shaman prerequisite is a unit
+  requirement, not research, and remains. Four source scouts/warriors for their
+  elite promotions remain required. No other race's research is changed.
+- RacialResearchTests.cpp maps the real engine and validates actual payment,
+  insufficient funds, duplicate prevention, native completion, saved research bit,
+  eligibility, an actual native Guru-to-Elemental type transformation, HUD label
+  and unaffected other-race research. RNG and tile lookup are isolated fixtures.
+  This is not a live UI test or a full campaign/match proof.

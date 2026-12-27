@@ -1,0 +1,41 @@
+﻿AI TRAINING APPROACH RECOVERY
+============================
+Shared offline AI only. AiTrainingRecoveryTick is called after the separate
+leader-loss handler, before ordinary economy/army planning. It observes hired
+owned units queued for native training tasks 25..28.
+
+A queued task is not an active training timer. Kind-12 work timers, including
+the completed-pending Thing+20 bit, protect actual paid training/conversion.
+Eight distinct stationary AI passes and at least 30 capped game-clock seconds
+are required before intervening. Each observation adds at most one normal
+four-second pass; a large game-clock jump cannot trigger an immediate stop.
+Movement or actual work resets the wait.
+
+On the first stall, one nearby genuinely idle basic/specialist worker may move
+a few tiles to free the approach. Native walkability and route queries validate
+the ground destination. It is a ground move with target zero, not an attack
+on a friendly building. Human units, other clans, unhired visitors, Guard/
+Patrol, explicit ally requests, queued paths, cargo, special tasks and native
+work timers are excluded. Idle completion-history bits alone are not active
+work: real end-save Artisan 103 has stale Thing+20 value 33 while task/path and
+active timer are empty.
+
+If there is no safe relief, or a further bounded wait brings no progress, the
+unstarted trainee receives native Stop. Its helper lease is released so the
+normal native planner can retry a legal assignment. No teleport, native queue
+field clearing, resource refund or training-fee bypass is introduced. Intervening
+at most once per clan per pass avoids mass order resets.
+
+Normal leader-alive native queues retain four hired basic workers not already committed to training before new
+scout/warrior/caster conversion (operations 12/14/16). The first construction
+specialist operation 11 and existing-unit promotions remain legal. Leader-loss
+conversion remains governed by its separate policy. Non-Tha'Roon new scouting
+is also withheld when two scouts exist but fewer than two support/combat units
+exist. Tha'Roon's intended combat-scout army is preserved.
+
+AiTrainingRecoveryTests.cpp: 50 checks with s1-end.NSV, including the exact P4
+queued warriors and Artisan at the Garrison entrance. Native action/path bodies
+are substitutes; this tests identity, protection, policy, dispatch intent and
+saved-state reproduction, not live movement acceptance or strategic strength.
+Fixed native-address fixtures return 77 if their address range is unavailable;
+rerun in a fresh process. User games and original saves are never modified.

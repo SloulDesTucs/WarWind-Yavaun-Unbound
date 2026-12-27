@@ -1,0 +1,42 @@
+#include <windows.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <algorithm>
+#include <string.h>
+#include <vector>
+constexpr int kGoalX=20,kGoalW=304,kGoalH=126,kTop=40;
+namespace game {BYTE redraw;BYTE*menuRedraw=&redraw;}
+struct Pixels{BYTE*bits;int pitch;};struct PlateTones{BYTE well,dark,mid,light,pale;};
+static BYTE canvas[400*360];static bool shown=true;static int checks;static void Check(bool ok,const char*msg){++checks;if(!ok){printf("FAIL %s\n",msg);ExitProcess(1);}}
+static bool Shown(){return shown;}static bool LockCanvas(Pixels*p){p->bits=canvas;p->pitch=400;return true;}static void UnlockCanvas(){}static PlateTones HudPlateTones(){return {0,1,2,3,4};}
+static void HudArtFill(const Pixels&p,int x,int y,int w,int h,BYTE colour){Check(x>=0&&y>=0&&x+w<=400&&y+h<=360,"paint stays inside canvas");for(int row=0;row<h;++row)memset(p.bits+(y+row)*p.pitch+x,colour,w);}
+static void PlateSunken(const Pixels&p,int x,int y,int w,int h,const PlateTones&,BYTE colour){HudArtFill(p,x,y,w,h,colour);}static void PlateRaised(const Pixels&p,int x,int y,int w,int h,const PlateTones&,BYTE colour,bool){HudArtFill(p,x,y,w,h,colour);}
+static int playerLabels;static void PrintCentred(int,int,int,const char*){++playerLabels;}
+static void DrawAllyRequestIcon(int command,bool,int,int){Check(command==2||command==67||command==68,"native sword/binocular icon");}static void PrintWrapped(int,int,int,int,int,const char*){}
+#include "escmenu-allies.h"
+int main(){if(VirtualAlloc((void*)0x400000,0x260000,0x3000,PAGE_READWRITE)!=(void*)0x400000)return 77;
+ AllyRequestControl control={0x41525757,1,1,1,0xfe};*(AllyRequestControl**)0x652038=&control;for(int i=0;i<8;++i)*((BYTE*)0x4b3407+i)=20+i;
+ for(int y=0;y<96;++y)for(int x=0;x<96;++x)g_tacticalMap[y*96+x]=x<48?0:55;g_tacticalMapReady=true;
+ Check(kAllyW==kRequestIconW,"flag width matches the vertical action icons");Check(kTacticalMapX+kTacticalMapSide+10==kAllyX&&kAllyX+kAllyW+5==kGoalX+kGoalW,"map and controls fit the centre column");Check(AllyPanelExtra()==144&&AllyPanelYShift()==-72,"community panel expands and remains centred");
+ PaintAllyPlates(0,0);PaintAllyText(0,0);Check(g_allySelected==2,"first ally selected");Check(canvas[kTacticalMapY*400+kTacticalMapX]==0&&canvas[kTacticalMapY*400+kTacticalMapX+kTacticalMapSide*3/4]==55,"preview copies supplied fog pixels");
+ AllyMenuInput(WM_LBUTTONUP,kAllyX+5,kTop+12);Check(g_allyPopup,"ally dropdown opens");PaintAllyText(0,0);AllyMenuWheel(-120);Check(g_allyTop==1,"dropdown scrolls");AllyMenuInput(WM_LBUTTONUP,kAllyX+10,kTop+32);Check(g_allySelected==3&&!g_allyPopup,"scrolled ally chosen");
+ AllyMenuInput(WM_LBUTTONUP,AllyIconX(1)+10,AllyIconY(1)+12);Check(g_requestKind==2,"attack request selected");AllyMenuInput(WM_LBUTTONUP,kTacticalMapX+kTacticalMapSide/2,kTacticalMapY+kTacticalMapSide/2);Check(control.serial==1&&control.status==1&&control.ally==3&&control.kind==2&&control.x==96&&control.y==96,"map click queues selected request and tile");
+ AllyMenuInput(WM_LBUTTONUP,kTacticalMapX+1,kTacticalMapY+1);Check(control.serial==1,"pending request not overwritten");control.consumed=1;AllyMenuInput(WM_LBUTTONUP,kTacticalMapX+kTacticalMapSide-1,kTacticalMapY+kTacticalMapSide-1);Check(control.x<192&&control.y<192,"edge coordinate bounded");PaintAllyPlates(0,0);
+ control.allies=0;AllySelection();Check(!g_allySelected&&!g_allyPopup,"no allies disables selection");Check(!strcmp(AllyStatus(),"No allied players"),"no allies status");
+ control.enabled=0;Check(AllyPanelExtra()==0&&AllyPanelYShift()==0,"campaign layout unchanged");Check(!AllyControl()&&!AllyMenuInput(WM_LBUTTONUP,kAllyX,kTop),"campaign/no-controller input passes through");
+ control.enabled=1;control.allies=0xfe;g_allySelected=2;g_allyTop=0;g_allyPopup=false;
+ AllyMenuInput(WM_LBUTTONDOWN,kAllyX+5,kTop+12);Check(g_allyPopup,"press opens dropdown");
+ AllyMenuInput(WM_LBUTTONUP,kAllyX+5,kTop+12);Check(g_allyPopup,"opening release does not toggle dropdown closed");
+ Check(!AllyMenuInput(WM_MOUSEMOVE,kAllyX+10,kTop+27+18+7),"dropdown movement reaches native cursor handler");
+ for(int row=0;row<4;++row)Check(!AllyMenuInput(WM_MOUSEMOVE,kAllyX+10,kTop+27+row*18+7),"all dropdown rows preserve native cursor movement");
+ AllyMenuInput(WM_LBUTTONDOWN,kAllyX+10,kTop+27+18+7);Check(g_allySelected==3&&!g_allyPopup,"second ally selected on mouse press");
+ int previousKind=g_requestKind;AllyMenuInput(WM_LBUTTONUP,kAllyX+10,kTop+27+18+7);Check(g_allySelected==3&&g_requestKind==previousKind,"selection release cannot activate underlying request button");
+ for(int i=0;i<3;++i){AllySelection();PaintAllyPlates(0,0);PaintAllyText(0,0);}Check(g_allySelected==3,"selection persists across redraws");
+ control.consumed=control.serial;AllyMenuInput(WM_LBUTTONDOWN,kTacticalMapX+50,kTacticalMapY+50);AllyMenuInput(WM_LBUTTONUP,kTacticalMapX+50,kTacticalMapY+50);Check(control.ally==3,"next map request uses newly selected ally");
+ Check(AllyIconX(0)==AllyIconX(1)&&AllyIconX(1)==AllyIconX(2)&&AllyIconY(0)+kRequestIconH<AllyIconY(1)&&AllyIconY(1)+kRequestIconH<AllyIconY(2),"three action buttons stacked without overlap");
+ unsigned pending=control.serial;AllyMenuInput(WM_LBUTTONUP,kAllyX+10,AllyIconY(2)+12);Check(control.serial==pending&&control.consumed==pending&&control.status==8&&g_targetX==-1,"cancel removes queued request and marker");
+ control.status=2;control.kind=2;Check(AllyCanCancel(),"accepted request cancellable");AllyMenuInput(WM_LBUTTONUP,kAllyX+10,AllyIconY(2)+12);Check(control.serial==pending+1&&control.kind==4&&control.x==pending,"accepted cancellation targets latest serial");Check(!AllyCanCancel(),"queued cancellation cannot be cancelled itself");
+ control.consumed=control.serial;control.status=8;unsigned cancelled=control.serial;AllyMenuInput(WM_LBUTTONUP,kAllyX+10,AllyIconY(2)+12);Check(control.serial==cancelled,"cancel with no latest request is harmless");
+ Check(playerLabels==0,"flag selector has no player text labels");
+ printf("PASS %d menu painting, fog-copy, ally selection, scrolling and request input checks. Painter/font calls are fixture substitutes.\n",checks);
+}

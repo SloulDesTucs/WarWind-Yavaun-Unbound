@@ -1,0 +1,5 @@
+Building price reduction
+========================
+Twelve native U16 definition costs at0x4b5e4c+type*24+14, roles3..5, reduced exactly500R. Other twelve building prices unchanged. Native affordability reads the same value via DWORD0x4b5e58+type*24 >>16 at0x44ac1f; ordinary construction and refunds use the shared definition data.
+Construction labels key0x8000001b+race*75+role now format these live costs while retaining the in-word shortcut marker. Other construction eligibility restrictions remain, including unavailable Shama Guild House. Research fees are separate and unchanged.
+85 fixture checks cover all24originalprices,12reductions, unaffected12prices, construction text and real native affordability at one resource below and exactly equal to each reduced price.

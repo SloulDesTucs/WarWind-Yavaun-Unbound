@@ -1,0 +1,36 @@
+AI match corrections - 29 October 2026
+=====================================
+PASS35 assault/scout policy checks, including Last Stand and Convoy owner-zero
+waves, fog, allied requests, Guard/Patrol, identity/target invalidation, bounded
+commitment, local combat/return and prevention of premature travel regrouping.
+PASS23 native promotion ABI/production-recovery policy checks.
+PASS35 actual ending-save promotion checks. Candidate selection and destination
+lookup use the original native bodies; the full native queue with both callsite
+patches selects Shaman139 and action129 to(70,9), inside Temple origin(69,8).
+Original role4 candidate/site results were0/NULL. Bank20850 and global metadata4
+remain unchanged. Only a four-byte allocator and final action boundary are
+substituted in the full-queue fixture. This does not certify paid completion.
+PASS55 study/Healing checks: native learning availability, hired visible allied
+patients, minimum wound10HP, affordability/range, no visitors/hidden targets,
+patient deduplication, study arrival, protected work/pings/Guard/Patrol.
+PASS113 common AI policy checks with actual executable operation metadata.
+PASS52 save/visibility/native-dispatch integration checks on s1: Annihilation,
+Assassinate, both wave modes and original Scenario; campaign/human exclusions.
+PASS98 native recorder/callback/pause/frozen-Stop compatibility checks.
+PASS38 queue-gate observation checks,67 worker/training/bank probes,
+47 worker recovery,51 training recovery/composition/reserve checks.
+PASS678 existing Elemental payment, completion, transformation/research checks.
+PASS main launcher self-test: relocation, both callsite targets,145 unique
+native patch RVAs/148 including drag selection, controls and editor rendering.
+
+Manual:91pages retained, text changes onlyonpage82. Changed page rendered with
+Poppler and visually inspected; no clipping/overlap. Standalone and bundled PDF
+bytes match. Main archive byte comparisons and complete CRC validation pass.
+
+No user game process was attached to or restarted; saves were copied and read.
+Existing costs, native paths, construction eligibility and paid training remain
+authoritative. Inn recovery requires funds/builders; no workerless resurrection
+or unverified direct headquarters-construction command was introduced.
+Fresh match/load clears new assault/retreat intent, with no added save block.
+Replay ABI9/format7 unchanged. Actual sustained combat/economic outcomes and
+paid Guru training completion require a new recorded match on this build.

@@ -1,0 +1,534 @@
+{
+  "source_sha256": "d0c051f219e0b5bb8bb351d306ecaed62690e4a17d214d63f04b41c9ad5c7795",
+  "table_va": "0x4B5E4C",
+  "record_size": 24,
+  "hp_offset": 1,
+  "cost_offset": 14,
+  "dependency_sources": [
+    "Original Dependency Charts.pdf, four racial charts",
+    "Native help RES.000 text entries 0x64A-0x655"
+  ],
+  "buildings": [
+    {
+      "id": 0,
+      "name": "Citadel",
+      "race": 0,
+      "role": "Courthouse",
+      "hp": 1000,
+      "cost": 3000,
+      "footprint": [
+        4,
+        4
+      ],
+      "housing": null,
+      "builder": "Servant",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Converts delivered resources into clan credits.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b0.png",
+      "timing_category": 10,
+      "raw": "00 e8 03 02 00 03 00 04 04 0a 70 00 01 80 b8 0b 0a 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 1,
+      "name": "Grande Parlour",
+      "race": 0,
+      "role": "Inn",
+      "hp": 750,
+      "cost": 1750,
+      "footprint": [
+        4,
+        5
+      ],
+      "housing": null,
+      "builder": "Servant",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Offers workers, mercenaries and eligible racial heroes.",
+      "notes": [
+        "Visitor availability depends on recruitment rolls, preference, space and individual requirements. New hero offers match the receiving clan race."
+      ],
+      "portrait": "work/building-manual/portraits/b1.png",
+      "timing_category": 9,
+      "raw": "01 ee 02 02 00 03 00 04 05 0a 71 00 01 80 d6 06 09 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 2,
+      "name": "Manor",
+      "race": 0,
+      "role": "Home",
+      "hp": 400,
+      "cost": 650,
+      "footprint": [
+        3,
+        3
+      ],
+      "housing": 4,
+      "builder": "Servant",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Provides housing for the clan.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b2.png",
+      "timing_category": 5,
+      "raw": "02 90 01 01 00 02 00 03 03 0a 72 00 01 80 8a 02 05 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 3,
+      "name": "Academy",
+      "race": 0,
+      "role": "War College",
+      "hp": 550,
+      "cost": 1500,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Architect",
+      "prerequisites": "Citadel.",
+      "function": "Trains Rogues and Executioners; supports advanced military research.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b3.png",
+      "timing_category": 7,
+      "raw": "03 26 02 01 00 03 00 04 03 0a 73 00 01 80 d0 07 07 00 00 00 00 01 03 05",
+      "original_cost": 2000
+    },
+    {
+      "id": 4,
+      "name": "Laboratory",
+      "race": 0,
+      "role": "Technical Facility",
+      "hp": 550,
+      "cost": 1250,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Servant",
+      "prerequisites": "Grande Parlour.",
+      "function": "Trains Architects; provides Bio-Upgrades and vehicle research.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b4.png",
+      "timing_category": 8,
+      "raw": "04 26 02 01 00 03 00 04 03 0a 74 00 01 80 d6 06 08 00 00 00 00 01 03 05",
+      "original_cost": 1750
+    },
+    {
+      "id": 5,
+      "name": "University",
+      "race": 0,
+      "role": "Arcanery",
+      "hp": 550,
+      "cost": 1500,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Architect",
+      "prerequisites": "Citadel.",
+      "function": "Trains Psychics and supports spell research and advanced mages.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b5.png",
+      "timing_category": 10,
+      "raw": "05 26 02 01 00 03 00 04 03 0a 75 00 01 80 d0 07 0a 00 00 00 00 01 03 05",
+      "original_cost": 2000
+    },
+    {
+      "id": 6,
+      "name": "Stronghold",
+      "race": 1,
+      "role": "Courthouse",
+      "hp": 1000,
+      "cost": 2500,
+      "footprint": [
+        4,
+        4
+      ],
+      "housing": null,
+      "builder": "Worker",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Converts delivered resources into clan credits.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b6.png",
+      "timing_category": 10,
+      "raw": "00 e8 03 01 00 03 00 04 04 0a 76 00 01 80 c4 09 0a 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 7,
+      "name": "Mead Hall",
+      "race": 1,
+      "role": "Inn",
+      "hp": 750,
+      "cost": 1500,
+      "footprint": [
+        4,
+        5
+      ],
+      "housing": null,
+      "builder": "Worker",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Offers workers, mercenaries and eligible racial heroes.",
+      "notes": [
+        "Visitor availability depends on recruitment rolls, preference, space and individual requirements. New hero offers match the receiving clan race."
+      ],
+      "portrait": "work/building-manual/portraits/b7.png",
+      "timing_category": 9,
+      "raw": "01 ee 02 02 00 03 00 04 05 0a 77 00 01 80 dc 05 09 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 8,
+      "name": "Dormitory",
+      "race": 1,
+      "role": "Home",
+      "hp": 400,
+      "cost": 450,
+      "footprint": [
+        3,
+        3
+      ],
+      "housing": 3,
+      "builder": "Worker",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Provides housing for the clan.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b8.png",
+      "timing_category": 5,
+      "raw": "02 90 01 01 00 02 00 03 03 0a 78 00 01 80 c2 01 05 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 9,
+      "name": "Military Base",
+      "race": 1,
+      "role": "War College",
+      "hp": 550,
+      "cost": 1500,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Worker",
+      "prerequisites": "Mead Hall and Stronghold.",
+      "function": "Trains Veterans and Agents; supports advanced military training.",
+      "notes": [
+        "Basic Workers can build this War College; an Engineer is not required."
+      ],
+      "portrait": "work/building-manual/portraits/b9.png",
+      "timing_category": 7,
+      "raw": "03 26 02 01 00 03 00 04 03 0a 79 00 01 80 d0 07 07 00 00 00 00 01 03 05",
+      "original_cost": 2000
+    },
+    {
+      "id": 10,
+      "name": "Garage",
+      "race": 1,
+      "role": "Technical Facility",
+      "hp": 550,
+      "cost": 1250,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Worker",
+      "prerequisites": "Mead Hall.",
+      "function": "Trains Engineers; provides Bio-Upgrades and vehicle research.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b10.png",
+      "timing_category": 8,
+      "raw": "04 26 02 01 00 03 00 04 03 0a 7a 00 01 80 d6 06 08 00 00 00 00 01 03 05",
+      "original_cost": 1750
+    },
+    {
+      "id": 11,
+      "name": "Cathedral",
+      "race": 1,
+      "role": "Arcanery",
+      "hp": 550,
+      "cost": 2500,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Engineer",
+      "prerequisites": "Stronghold and Tech Facility; no Garage research required.",
+      "function": "Trains spellcasters and supports spell research (900 R per Obblinox research).",
+      "notes": [
+        "The mod removes the Garage research prerequisite; an Engineer and Tech Facility remain required."
+      ],
+      "portrait": "work/building-manual/portraits/b11.png",
+      "timing_category": 10,
+      "raw": "05 26 02 01 00 03 00 04 03 0a 7b 00 01 80 b8 0b 0a 00 00 00 00 01 03 05",
+      "original_cost": 3000
+    },
+    {
+      "id": 12,
+      "name": "Plantation",
+      "race": 2,
+      "role": "Courthouse",
+      "hp": 1000,
+      "cost": 2250,
+      "footprint": [
+        4,
+        4
+      ],
+      "housing": null,
+      "builder": "Scrub",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Converts delivered resources into clan credits.",
+      "notes": [
+        "The Eaggra Primemaker also has construction commands; the builder row identifies the ordinary worker route."
+      ],
+      "portrait": "work/building-manual/portraits/b12.png",
+      "timing_category": 10,
+      "raw": "00 e8 03 02 00 03 00 04 04 0a 7c 00 01 80 ca 08 0a 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 13,
+      "name": "Watering Hole",
+      "race": 2,
+      "role": "Inn",
+      "hp": 750,
+      "cost": 1250,
+      "footprint": [
+        4,
+        5
+      ],
+      "housing": null,
+      "builder": "Scrub",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Offers workers, mercenaries and eligible racial heroes.",
+      "notes": [
+        "The Eaggra Primemaker also has construction commands; the builder row identifies the ordinary worker route.",
+        "Visitor availability depends on recruitment rolls, preference, space and individual requirements. New hero offers match the receiving clan race."
+      ],
+      "portrait": "work/building-manual/portraits/b13.png",
+      "timing_category": 9,
+      "raw": "01 ee 02 02 00 03 00 04 05 0a 7d 00 01 80 e2 04 09 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 14,
+      "name": "Greenhouse",
+      "race": 2,
+      "role": "Home",
+      "hp": 400,
+      "cost": 550,
+      "footprint": [
+        3,
+        3
+      ],
+      "housing": 4,
+      "builder": "Scrub",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Provides housing for the clan.",
+      "notes": [
+        "The Eaggra Primemaker also has construction commands; the builder row identifies the ordinary worker route."
+      ],
+      "portrait": "work/building-manual/portraits/b14.png",
+      "timing_category": 5,
+      "raw": "02 90 01 01 00 02 00 03 03 0a 7e 00 01 80 26 02 05 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 15,
+      "name": "Garrison",
+      "race": 2,
+      "role": "War College",
+      "hp": 550,
+      "cost": 1500,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Artisan",
+      "prerequisites": "No additional building prerequisite is named in the original chart.",
+      "function": "Trains Scouts and Squires; supports advanced military training.",
+      "notes": [
+        "This building requires an Artisan. A Scrub becomes an Artisan at a Plant once the clan has three Scrubs.",
+        "The Eaggra Primemaker also has construction commands; the builder row identifies the ordinary worker route."
+      ],
+      "portrait": "work/building-manual/portraits/b15.png",
+      "timing_category": 7,
+      "raw": "03 26 02 01 00 03 00 04 03 0a 7f 00 01 80 d0 07 07 00 00 00 00 01 03 05",
+      "original_cost": 2000
+    },
+    {
+      "id": 16,
+      "name": "Plant",
+      "race": 2,
+      "role": "Technical Facility",
+      "hp": 550,
+      "cost": 1000,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Scrub",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Trains Artisans; provides Bio-Upgrades and vehicle research.",
+      "notes": [
+        "The original chart and building help list a Scrub; no Watering Hole requirement is listed.",
+        "The Eaggra Primemaker also has construction commands; the builder row identifies the ordinary worker route."
+      ],
+      "portrait": "work/building-manual/portraits/b16.png",
+      "timing_category": 8,
+      "raw": "04 26 02 01 00 03 00 04 03 0a 80 00 01 80 dc 05 08 00 00 00 00 01 03 05",
+      "original_cost": 1500
+    },
+    {
+      "id": 17,
+      "name": "Conservatory",
+      "race": 2,
+      "role": "Arcanery",
+      "hp": 550,
+      "cost": 1750,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Artisan",
+      "prerequisites": "Plantation.",
+      "function": "Trains Druids and supports spell research and Arch Druids.",
+      "notes": [
+        "The Eaggra Primemaker also has construction commands; the builder row identifies the ordinary worker route."
+      ],
+      "portrait": "work/building-manual/portraits/b17.png",
+      "timing_category": 10,
+      "raw": "05 26 02 01 00 03 00 04 03 0a 81 00 01 80 ca 08 0a 00 00 00 00 01 03 05",
+      "original_cost": 2250
+    },
+    {
+      "id": 18,
+      "name": "Sanctuary",
+      "race": 3,
+      "role": "Courthouse",
+      "hp": 1000,
+      "cost": 2750,
+      "footprint": [
+        4,
+        4
+      ],
+      "housing": null,
+      "builder": "Initiate",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Converts delivered resources into clan credits.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b18.png",
+      "timing_category": 10,
+      "raw": "00 e8 03 02 00 03 00 04 04 0a 82 00 01 80 be 0a 0a 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 19,
+      "name": "Hostel",
+      "race": 3,
+      "role": "Inn",
+      "hp": 750,
+      "cost": 1500,
+      "footprint": [
+        4,
+        5
+      ],
+      "housing": null,
+      "builder": "Initiate",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Offers workers, mercenaries and eligible racial heroes.",
+      "notes": [
+        "Visitor availability depends on recruitment rolls, preference, space and individual requirements. New hero offers match the receiving clan race."
+      ],
+      "portrait": "work/building-manual/portraits/b19.png",
+      "timing_category": 9,
+      "raw": "01 ee 02 02 00 03 00 04 05 0a 83 00 01 80 dc 05 09 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 20,
+      "name": "Shelter",
+      "race": 3,
+      "role": "Home",
+      "hp": 400,
+      "cost": 600,
+      "footprint": [
+        3,
+        3
+      ],
+      "housing": 5,
+      "builder": "Initiate",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Provides housing for the clan.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b20.png",
+      "timing_category": 5,
+      "raw": "02 90 01 01 00 02 00 03 03 0a 84 00 01 80 58 02 05 00 00 00 00 01 03 05"
+    },
+    {
+      "id": 21,
+      "name": "Outpost",
+      "race": 3,
+      "role": "War College",
+      "hp": 550,
+      "cost": 1500,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Initiate",
+      "prerequisites": "A Shaman must be present.",
+      "function": "Trains Disciples and Defenders; supports advanced military training.",
+      "notes": [
+        "The Initiate is the builder; the Shaman is an additional prerequisite. Do not interpret the Shaman as the construction worker."
+      ],
+      "portrait": "work/building-manual/portraits/b21.png",
+      "timing_category": 7,
+      "raw": "03 26 02 01 00 03 00 04 03 0a 85 00 01 80 d0 07 07 00 00 00 00 01 03 05",
+      "original_cost": 2000
+    },
+    {
+      "id": 22,
+      "name": "Guild House",
+      "race": 3,
+      "role": "Technical Facility",
+      "hp": 550,
+      "cost": 1250,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Not constructible in Yavaun Unbound",
+      "prerequisites": "Construction removed for Shama'Li.",
+      "function": "Trains Designers; provides Bio-Upgrades and vehicle research.",
+      "notes": [
+        "Original War Wind: built by an Initiate after Sanctuary, Hostel and Temple. Original cost: 1750R; current definition: 1250R. Construction is unavailable in Yavaun Unbound. Existing scenario Guild Houses retain their native functions."
+      ],
+      "portrait": "work/building-manual/portraits/b22.png",
+      "timing_category": 8,
+      "raw": "04 26 02 01 00 03 00 04 03 0a 86 00 01 80 d6 06 08 00 00 00 00 01 03 05",
+      "original_cost": 1750
+    },
+    {
+      "id": 23,
+      "name": "Temple",
+      "race": 3,
+      "role": "Arcanery",
+      "hp": 550,
+      "cost": 1750,
+      "footprint": [
+        4,
+        3
+      ],
+      "housing": null,
+      "builder": "Initiate",
+      "prerequisites": "None beyond a builder and resources.",
+      "function": "Trains Shamans and Gurus and supports spell research.",
+      "notes": [],
+      "portrait": "work/building-manual/portraits/b23.png",
+      "timing_category": 10,
+      "raw": "05 26 02 01 00 03 00 04 03 0a 87 00 01 80 ca 08 0a 00 00 00 00 01 03 05",
+      "original_cost": 2250
+    }
+  ]
+}

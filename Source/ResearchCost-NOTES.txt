@@ -1,0 +1,14 @@
+Research cost tooltip
+Native command label: race label base + 14.
+Native research start/charge: 0x48c063..0x48c17c.
+Building at unit tile: 0x44ae44; result is 1-based BUILDING DEFINITION index, not Thing ID.
+Building definition role: byte 0x4b5e4c + type*24 (roles 3..5).
+Resource charge: U16 at 0x4b61ac + (role-3)*10 + unitRace*2.
+Each row holds four racial charges followed by a timer index.
+The native debit at 0x48c0e4 reads this same halfword via DWORD >>16.
+Research also requires 2500 influence; that requirement is not a resource fee.
+Native text lookup override is shared by original and Enhanced HUDs.
+Regression checks cover all twelve racial/facility combinations and fallback.
+Tooltip text is plain Conduct research followed by the exact resource charge and R. No angle-bracket shortcut marker is included; the HUD appends the assigned shortcut separately. Missing context never displays a guessed zero price.
+
+Fix validation: 16 policy/fallback checks and 60 checks against real WW.EXE building-definition lookup and native price tables. Original fees range from 1000 to 2000R. The prior test stub incorrectly modeled the lookup as a Thing ID; the native fixture now uses a distinct placed building ID200 and each of the 24 building definitions. Launcher self-test passes. No live UI test claimed.

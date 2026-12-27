@@ -1,0 +1,97 @@
+[General]
+GameType=0
+CommunityMap=1
+CommunityType=0
+Author=War Wind Map Generator
+Title=Quatrefoil
+Description=Generated 8-player map. Seed bec91477. Experimental terrain; please report visual or gameplay issues.
+Victory=0
+Duration=0
+MapPath=DATA\NETWORK\CMDE35953E.LVL
+
+[Players]
+Name1=Player 1
+Type1=3
+Race1=4
+Name2=Player 2
+Type2=3
+Race2=4
+Name3=Player 3
+Type3=3
+Race3=4
+Name4=Player 4
+Type4=3
+Race4=4
+Name5=Player 5
+Type5=3
+Race5=4
+Name6=Player 6
+Type6=3
+Race6=4
+Name7=Player 7
+Type7=3
+Race7=4
+Name8=Player 8
+Type8=3
+Race8=4
+
+[Alliances]
+Player1=0
+Player2=0
+Player3=0
+Player4=0
+Player5=0
+Player6=0
+Player7=0
+Player8=0
+
+[Resources]
+Player1=5000
+Player2=5000
+Player3=5000
+Player4=5000
+Player5=5000
+Player6=5000
+Player7=5000
+Player8=5000
+
+[Influences]
+Player1=0
+Player2=0
+Player3=0
+Player4=0
+Player5=0
+Player6=0
+Player7=0
+Player8=0
+
+[Generator]
+RoadSegments=0
+BridgeSegments=0
+WallSegments=0
+WaterFormations=128
+Symmetry=Natural balance
+SymmetryMode=0
+LandmineDensity=0
+Landmines=0
+HarvestablePatches=838
+NeutralCreatures=20
+ResourceDensity=40
+
+[AI]
+Production1=0
+Stance1=1
+Production2=0
+Stance2=1
+Production3=0
+Stance3=1
+Production4=0
+Stance4=1
+Production5=0
+Stance5=1
+Production6=0
+Stance6=1
+Production7=0
+Stance7=1
+Production8=0
+Stance8=1

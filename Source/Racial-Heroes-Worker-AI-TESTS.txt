@@ -1,0 +1,16 @@
+2026-10-27 automated verification
+PASS 988 native Inn-selector/racial-eligibility/prerequisite/uniqueness checks.
+PASS 34 worker recovery/depleted-site/visibility/cargo/order/reset checks.
+PASS 42 shared AI policy and rejection-counter checks.
+PASS 46 saved-state/native visibility/dispatch/four-mode integration checks.
+PASS 49 recorder/injection/observer checks.
+PASS 12 recording file integrity checks and 22 diagnostic/report checks.
+PASS launcher self-test and supported WW.EXE native patch verification.
+Manual Guide remains 72 pages; pages 66 and 67 rendered and inspected.
+
+The native selector test substitutes spawning/randomness; dispatch fixtures
+substitute movement and harvesting. Native visibility is exercised with a
+coordinate-specific mask for one clan. No live long match was performed.
+These tests do not certify pathfinding, whole-match balance or replay determinism.
+The live zero-target cause is not yet isolated. Expanded diagnostic counters
+are shipped for that investigation; no blind combat-visibility bypass is used.

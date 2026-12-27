@@ -1,0 +1,41 @@
+Recorded-match viewer
+=====================
+Watch recording is read-only playback of recorded observations. It does not
+attach to a game, inject orders, load a native save into War Wind, or require
+an exact launcher/engine hash. Native game-engine playback remains a separate
+experimental function. No native recording ABI or gameplay mechanics changed.
+
+ReplayViewerModel.cs validates the .wwrl via ReplayFile, indexes observation
+states and seeks by recorded frame. ReplayViewer.cs provides transport, map and
+object controls. Older files without entity events cannot produce a tactical
+map. Missing historical channels stay unavailable.
+
+Protected companion saves are hash-checked before use. Terrain is the starting
+terrain; construction, bridges or tile destruction later in the game are not
+asserted to be reflected in this static background. Entities still update from
+recorded observations. Original fog history is not available; this is an offline
+map-wide analysis view, and owner filters are not fog filters.
+
+Position updates use samples, without fabricated interpolated movement. Orders
+are observed intentions, not guaranteed completed movement. HP observations and
+known identity generations are preserved. Hired/visitor status is available only
+where recorded (or from verified starting data if supported). Contained, hidden
+and passenger flags were not in the original entity event, so exact rendering
+and occupancy cannot be recreated from historical files.
+
+Native playback audit: a prior heap-pointer/hash mismatch was already corrected
+and a short no-new-orders run matched 27 checkpoints. Full playback still lacks
+proven simulation input coverage (notably human training/research/learning),
+per-callback input timing across game-clock discontinuities, complete RNG/state
+and native AI/script determinism. Do not disable mismatch checks or claim that
+observed snapshots can repair an engine replay without altering the simulation.
+Future native work needs versioned schema/coverage and controlled match tests.
+
+CLI: Source/Replay-Lab.exe --watch recording.wwrl
+Viewer tests cover synthetic forward/backward seeks and legacy/malformed inputs;
+real-recording checks and hidden UI render checks are recorded in test results.
+
+Validation completed: 26 model checks on each of three real recordings,12 UI
+checks, existing file/report suites and launcher self-test. Updated full/minimum
+renders are in the task workspace work/replay-watch/final-ui. No user game was
+attached, loaded or changed for viewer validation.

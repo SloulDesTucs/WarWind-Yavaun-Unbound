@@ -1,0 +1,3 @@
+#include "unifiedsaves.h"
+#include <stdlib.h>
+int main(int argc,char**argv){if(argc!=3)return 2;auto info=cmdpause_saves::Inspect(argv[1]);if(info.kind!=atoi(argv[2])){printf("Unexpected kind %d for %s\n",info.kind,argv[1]);return 1;}return 0;}

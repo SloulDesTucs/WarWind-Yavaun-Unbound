@@ -1,0 +1,33 @@
+BUILDING CONSTRUCTION SPEED
+
+Building construction progress at the worker update sites 0x42ec0a and
+0x42f077 is multiplied by four (+300%). The original progress routine is
+retained, including native completion processing. The wrapper preserves
+registers and flags except the intended progress argument.
+
+Only building category 1 and the four faction building sets (types 0..23)
+qualify. The building extension must be in its native allocation range 1..199.
+Both construction and repair progress use the same 4x multiplier. The native
+repair marker remains managed by the original routine. Positive progress is
+clamped to remaining building HP. Damage and finished buildings retain the
+native increment. No global game speed or animation rate is changed. Costs
+are untouched.
+
+Walls, roads and landmines are non-building categories; vehicles also use a
+separate progress routine. Neither those routines nor the general building
+HP routine are patched.
+
+Verification:
+- 108 passing native fixture checks across all 24 faction building types,
+  the assembly forwarding wrapper, completion clamp, repairs and excluded
+  categories. The native HP callee is substituted by a progress-capture
+  fixture; this is not a live in-game timing measurement.
+- Launcher self-tests pass, including payload relocation and duplicate hook
+  checks. Both patch preimages match the installed WW.EXE.
+- Gameplay timing has not been measured live for this change.
+
+Build BuildingSpeedTests.cpp with 32-bit LLVM MinGW, -fasm-blocks,
+-fms-extensions and a fixed image base outside the native game range:
+-Wl,--image-base,0x30000000,--disable-dynamicbase
+Exit 77 means the native address range was unavailable in that process;
+retry in a fresh process. No game or saved file is modified by the fixture.
